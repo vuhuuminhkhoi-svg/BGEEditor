@@ -69,7 +69,7 @@ static int spend(Unit*u,Skill*k){
  if(u->mp<cost)return 0;
  u->mp-=cost;show(u,k);return 1;
 }
-typedef struct { Unit *pending,*armed,*target; int row; } Menu;
+typedef struct { Unit *pending,*armed,*target; int row; Unit *focus; } Menu;
 #define menu ((volatile Menu*)0x80205800)
 #define current (*(Unit* volatile*)0x800a6b84)
 void reset(Unit*u){
@@ -105,11 +105,21 @@ static Unit* nearest(Unit*u){
  each(v)if(eligible(u,v)&&(!best||dist(u,v)<dist(u,best)))best=v;
  return best;
 }
-static void support(Unit*u,Skill*k){
- Unit*best=nearest(u);
- if(!best||!spend(u,k))return;
+static int radius(Unit*u){
+ switch(u->id){
+ case 130:case 135:case 145:case 123:return 0;
+ default:return u->id==125?3:2;
+ }
+}
+static int inSupport(Unit*u,Unit*focus,Unit*v){
+ if(!live(v))return 0;
+ if(!radius(u))return v==focus;
+ return v->side==u->side&&(!(u->id>=123&&u->id<=125)||monster(v))&&dist(focus,v)<=radius(u);
+}
+static int support(Unit*u,Skill*k,Unit*best){
+ if(!ok(best)||!eligible(u,best)||!spend(u,k))return 0;
  int p=k->power,q=k->extra,t=k->turns;
- each(v)if(eligible(u,v)){
+ each(v)if(inSupport(u,best,v)){
   State*s=st(v);
   if(u->side!=v->side){
    if(v!=best)continue;
@@ -130,6 +140,7 @@ static void support(Unit*u,Skill*k){
   }
   if(u->id==120||u->id==134){v->status&=~16;if(s->stun)v->status&=~1;s->venom=s->stun=s->poison=0;}
  }
+ return 1;
 }
 void tick(Unit*u){
  if(!ok(u)||!live(u))return;
@@ -203,19 +214,23 @@ static int revive(Unit*d,int damage){
  }
  return damage;
 }
-static void splash(Unit*a,Unit*d,Skill*k,int damage){
- int limit=42,r=0,line=0;Unit*center=d;
+static int inBlast(Unit*a,Unit*d,Skill*k,Unit*v){
+ int r=0,line=0;Unit*center=d;
  switch(a->id){
  case 114:r=k->extra;center=a;break;
  case 129:r=1;center=a;break;
  case 120:case 125:case 139:case 142:case 145:r=k->extra;break;
  case 124:case 131:r=1;break;
  case 121:case 132:r=k->extra;center=a;line=1;break;
- case 141:r=2;center=a;limit=k->extra-1;break;
- default:return;
+ case 141:r=2;center=a;break;
+ default:return 0;
  }
- each(v)if(limit>0&&v!=d&&live(v)&&a->side!=v->side&&dist(v,center)<=r){
-  if(line&&dist(a,d)+dist(d,v)!=dist(a,v))continue;
+ return dist(v,center)<=r&&(!line||dist(a,d)+dist(d,v)==dist(a,v));
+}
+static int limitFor(Unit*a,Skill*k){return a->id==141?k->extra-1:42;}
+static void splash(Unit*a,Unit*d,Skill*k,int damage){
+ int limit=limitFor(a,k);
+ each(v)if(limit>0&&v!=d&&live(v)&&a->side!=v->side&&inBlast(a,d,k,v)){
   effect(a,v,k);limit--;
   int n=revive(v,damage);
   if(n)apply(v,n);
@@ -316,3 +331,4 @@ void reach(int x,int y,int range,int flags){
  ((void(*)(int,int,int,int))0x800c976c)(x,y,range,flags);
 }
 #include "menu.h"
+#include "ai.h"

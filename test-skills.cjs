@@ -3,7 +3,7 @@ module.exports=(mem,run,r,json,exe,read)=>{
  const defs=JSON.parse(fs.readFileSync(json)),base=0xafc58,a=base,d=base+96,b=base+192;
  const ram=p=>0x80000000+p,word=p=>mem.readUInt32LE(p),half=p=>mem.readUInt16LE(p),set=(p,v)=>mem.writeUInt16LE(v,p);
  const fx=u=>0x206000+(u&8191),records=0x20e000;
- for(let i=0;i<6;i++)assert.equal(word([0x36ed4,0x386ec,0x390a8,0x367ac,0x3a6d0,0x3c068][i]),0x0c082400+i*2);
+ for(let i=0;i<6;i++)assert.equal(word([0x36ed4,0x386ec,0x390a8,0x367ac,0x3a6d0,0x3c068][i]),0x0c0a4000+i*2);
  let hashes=new Set();
  for(const s of defs){
   const p=records+((s.Id-112)*3+s.Kind)*12;
@@ -35,7 +35,7 @@ module.exports=(mem,run,r,json,exe,read)=>{
  }
  function key(v,count=1,end=0xc4eb4){
   write(buttons,v);write(0xa67c0,0x80140000);
-  write(0xa67a0,ram(0x141000));write(0xa6754,ram(0x142000));write(0xa676c,ram(0x145000));
+  write(0xa67a0,ram(0x141000));write(0xa6754,ram(0x142000));write(0xa676c,ram(0x145000));write(0xa6738,ram(0x146000));
   r[28]=ram(0xa5fc8);
   r[4]=count;r[20]=ram(0xe7f00);mem[0xe7f00]=1;
   let lines=[];
@@ -102,7 +102,7 @@ module.exports=(mem,run,r,json,exe,read)=>{
   write(0xa6b00,1);write(0xa69a4,1);write(0xa696c,4);write(0xa6998,0);
   r[31]=0x110000;run(0xc40c8,0xc40d0);assert.equal(r[2],1);
   function frame(v,end=0x110000){
-   write(buttons,v);write(0xa67c0,ram(0x140000));write(0xa6754,ram(0x142000));write(0xa676c,ram(0x145000));
+   write(buttons,v);write(0xa67c0,ram(0x140000));write(0xa6754,ram(0x142000));write(0xa676c,ram(0x145000));write(0xa6738,ram(0x146000));
    r[31]=0x110000;run(0xc4df0,end,pc=>{if(pc===0x110000&&end!==pc)throw Error([id,word(phase),word(0xe7ef0),word(menu),word(0xa6998),word(0xa6834)].join(' '))});
   }
   frame(0);assert.equal(word(phase),7);
@@ -164,6 +164,51 @@ module.exports=(mem,run,r,json,exe,read)=>{
  init(112);const active=records+12;set(active,220);assert.equal(selected(),220);set(active,160);
  mem[active+8]=0;init(112);assert.equal(hit(),100);mem[active+8]=1;
  assert.equal(hashes.size,240);
+ // AI execution sites in the resident program. No hidden MP change on fallback.
+ function ai(mode=0,end){
+  r[28]=ram(0xa5fc8);write(0xa6b84,ram(a));write(0xa6b24,14);
+  write(0xa6b64,0);mem[0xb0c18]=1;set(d+4,2);
+  mem[a+64]=90;mem[d+64]=50;
+  mem[a+70]=mem[a+71]=mem[d+70]=mem[d+71]=255;
+  mem[a+67]=mem[d+67]=20;
+  r[4]=ram(a);r[5]=ram(d);
+  const site=[0x3f904,0x3f8cc,0x3f8e8][mode];
+  run(site,end||site+8);
+ }
+ for(let id=0;id<112;id++)for(let i=0;i<3;i++){
+  init(id);ai(i,[0x36398,0x38954,0x38258][i]);assert.equal(half(a+44),500);
+ }
+ for(const s of defs.filter(s=>s.Kind===1)){
+  init(s.Id);set(d+60,4000);ai();
+  assert.equal(half(a+44),500-(s.Id===140?96:s.MP),'AI attack '+s.Id);
+  assert(mem.readInt16LE(d+42)<1000,'AI damage '+s.Id);
+  init(s.Id);set(a+44,0);ai(0,0x36398);
+ }
+ for(const s of defs.filter(s=>s.Kind===2)){
+  init(s.Id);set(a+42,350);set(b+42,400);mem[b+64]=90;
+  ai();assert.equal(half(a+44),500-(s.Id===140?72:s.MP),'AI support '+s.Id);
+  assert.equal(half(d+42),1000);
+  assert.equal(mem[fx(a)+2],s.Index);
+ }
+ for(let mode of [1,2]){init(140);set(d+42,300);ai(mode);assert.equal(half(a+44),404);}
+ function addUnit(id,side,x){
+  let u=b+96;mem[u]=1;mem[u+41]=id;mem[u+37]=side;mem[u+32]=x;set(u+42,400);set(u+60,1000);return u;
+ }
+ init(120);mem[b+32]=2;let far=addUnit(61,0,4);
+ open();key(0x1000);let labels=key(32);assert(labels.includes("Hits"));
+ assert.equal(word(menu+16),ram(a));key(0x4000);assert.equal(word(menu+16),ram(b));key(32);
+ assert.equal(half(far+42),600);
+ init(145);let other=addUnit(61,1,2);
+ open();key(0x1000);key(32);key(0x4000);assert.equal(word(menu+16),ram(other));key(32);
+ assert.equal(mem[0x205000+19*3+10],3);assert.equal(mem[0x205000+19+10],0);
+ init(120);damage();mem[0xe7c55]=1;mem[0xe7c56]=0;
+ write(0xa6ab4,0);write(0xa6ab8,0);
+ let seen=false;
+ // Suppress native sprite facing update, independent of the preview.
+ write(0xcdb94,0x03e00008);write(0xcdb98,0);
+ run(0xc5248,0xc5250,pc=>{if(pc===0x20470&&mem.toString('ascii',r[4]&0x7fffff,(r[4]&0x7fffff)+4)==='Hits')seen=true;});
+ assert(seen);
+ console.log('AI 34 damage / 12 support, MP fallback, 112 native routes, manual targets and AoE OK');
  const orig=fs.openSync((process.env.BGE_DIR||'H:/PSP/BGE VH/BGE VH')+'/Brigandine - Grand Edition (Japan) (Disc '+process.argv[2].match(/Disc(\d)/)[1]+').bin','r');
  const sectors=Buffer.alloc(302*2352);fs.readSync(orig,sectors,0,sectors.length,24*2352);
  const clean=Buffer.concat(Array.from({length:302},(_,j)=>sectors.subarray(j*2352+24,j*2352+2072)));

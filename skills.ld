@@ -1,7 +1,7 @@
 ENTRY(impact)
 oldinit = 0x8003c114;
 SECTIONS {
- . = 0x80209000;
+ . = 0x80290000;
  .text : { *(.entry) *(.text*) *(.rodata*) *(.data*) *(.sdata*) }
  /DISCARD/ : { *(.MIPS.abiflags) *(.reginfo) *(.comment) *(.pdr) *(.note*) *(.eh_frame*) }
 }

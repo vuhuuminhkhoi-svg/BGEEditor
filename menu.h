@@ -38,6 +38,7 @@ static int normal(int count,B*flags){
  for(int i=0;i<count&&i<3;i++)if(flags[i])return 1;
  return 0;
 }
+static void finishPanel(void);
 static void paint(Unit*u,int count,B*flags){
  int white=0x2335,gray=0x22f5;
  panel(12,48,296,132,82);
@@ -62,10 +63,9 @@ static void paint(Unit*u,int count,B*flags){
  const char*tip="Select target";
  if(!row)tip="Original attacks";
  if(row==2){
-  if(phase==8)tip="Confirm and end action";
-  else switch(u->id){
-   case 130:case 135:case 145:tip="Nearest enemy / 3";break;
-   case 123:tip="Nearest monster / 3";break;
+  switch(u->id){
+   case 130:case 135:case 145:tip="Choose enemy / 3";break;
+   case 123:tip="Choose monster / 3";break;
    case 124:tip="Allied monsters / 2";break;
    case 125:tip="Allied monsters / 3";break;
    default:tip="Allies / 2";break;
@@ -74,12 +74,16 @@ static void paint(Unit*u,int count,B*flags){
  if(row==2&&!nearest(u))tip="No target";
  if(k&&price(u,k)>u->mp)tip="Not enough MP";
  text(tip,24,152,83,white);
+ finishPanel();
+}
+static void finishPanel(void){
  // Same texture page restore and ordering table as the native attack list.
  W*p=*(W**)0x800a67c0;
  ((B*)p)[3]=1;p[1]=0xe1000000|(*(H*)0x800a6800&0x9ff);
  *(W**)0x800a67c0=p+2;
  ((void(*)(W*,W*))0x800553ec)((W*)(REG(0x800a67a0)+444),p);
 }
+#include "targeting.h"
 void commands(int count,B*flags){
  Unit*u=current;
  if(!expanded(u)||(!get(u,1)&&!get(u,2))){
@@ -93,10 +97,10 @@ void commands(int count,B*flags){
   if(phase==9)phase=0;
   nativeList(count,flags);return;
  }
+ if(phase==8){selectSupport(u);return;}
  int row=menu->row;
  if(pad&64){
   sound(4);
-  if(phase==8){phase=7;return;}
   menu->pending=0;cursor=phase=~0u;return;
  }
  if(phase==7&&(pad&0x5000)){
@@ -115,14 +119,8 @@ void commands(int count,B*flags){
    // only in the transient battle list for this confirmed skill.
    if(!count)*(volatile B*)0x800e7efc=0x39;
    cursor=0;phase=~0u;return;
-  }else if(phase!=8){
-   phase=8;
   }else{
-   support(u,k);sound(1);phase=0;
-   // Command 5 is the native end-action path.
-   REG(0x800a6920)=5;
-   ((void(*)(void))0x800c44e4)();
-   return;
+   menu->focus=nearest(u);phase=8;preview(u,menu->focus,1);return;
   }
  }
  paint(u,count,flags);

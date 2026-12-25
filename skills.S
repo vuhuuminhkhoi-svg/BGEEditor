@@ -26,6 +26,14 @@ j canAttack
 nop
 j cancelTarget
 nop
+j previewAttack
+nop
+j aiAction
+li $6,0
+j aiAction
+li $6,1
+j aiAction
+li $6,2
 counterstub:
 lui $8,0x8020
 sw $4,0x5ff4($8)

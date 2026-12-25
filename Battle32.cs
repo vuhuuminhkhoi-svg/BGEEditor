@@ -3,7 +3,7 @@ using static Independent;
 
 // R3000 emitter for the expanded-memory edition. All addresses here are physical.
 static class Battle32 {
-    const int Ext=0x200000,Blob=0xa7000,Size=0x90000;
+    const int Ext=0x200000,Blob=0xa7000,Size=0x98000;
     const int Boot=0xa6800, Frames=Ext+0x8000, Motion=Ext+0x1000;
     const int NewSectors=303+Size/2048;
     public const int OffsetFromEnd=800;
@@ -42,11 +42,11 @@ static class Battle32 {
             c.Emit(0xad090000,0xad000004);
         }
         if(skills){
-            int[] sites=[0x36ed4,0x386ec,0x390a8,0x367ac,0x3a6d0,0x3c068,0x36434,0x15520,0x15528,0x15530,0x15538,0x15540];
-            uint[] expected=[0x0c00dea5,0x0c00dea5,0x0c00dea5,0x0c00ddf3,0x9603003c,0x0c00f045,0x0c00e573,0,0,0,0,0];
+            int[] sites=[0x36ed4,0x386ec,0x390a8,0x367ac,0x3a6d0,0x3c068,0x36434,0x15520,0x15528,0x15530,0x15538,0x15540,0x15548,0x3f904,0x3f8cc,0x3f8e8];
+            uint[] expected=[0x0c00dea5,0x0c00dea5,0x0c00dea5,0x0c00ddf3,0x9603003c,0x0c00f045,0x0c00e573,0,0,0,0,0,0,0x0c00d8e6,0x0c00e255,0x0c00e096];
             for(int j=0;j<sites.Length;j++){
                 if(BitConverter.ToUInt32(exe,sites[j]-0xf800)!=expected[j])throw new InvalidDataException($"Sai vị trí {sites[j]:X}");
-                c.Set(8,0x80000000u+(uint)sites[j]);c.Set(9,Jump(Ext+0x9000+j*8)|(j>=7?0u:0x04000000u));
+                c.Set(8,0x80000000u+(uint)sites[j]);c.Set(9,Jump(Ext+0x90000+j*8)|(j>=7&&j<=12?0u:0x04000000u));
                 c.Emit(0xad090000);
                 if(j==4)c.Emit(0xad000004);
             }
@@ -149,8 +149,8 @@ static class Battle32 {
         }
         if(skills!=null){
             var code=File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"skills.mips"));
-            if(code.Length is <128 or >0x5000)throw new InvalidDataException("skills.mips");
-            code.CopyTo(ext,0x9000);
+            if(code.Length is <128 or >0x8000)throw new InvalidDataException("skills.mips");
+            code.CopyTo(ext,0x90000);
             Skill.Validate(skills);
             foreach(var s in skills){
                 int slot=(s.Id-112)*3+s.Kind;
@@ -201,6 +201,7 @@ static class Battle32 {
             Redirect(0x171438,0xc43dc,0x15538);
             Redirect(0x1715b8,0xc43dc,0x15538);
             Redirect(0x172954,0xc48d4,0x15540);
+            Redirect(0x172818,0xcdb94,0x15548);
         }
         for(int j=0;j<NewSectors;j++){
             Read(lba+j);
