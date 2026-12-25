@@ -58,8 +58,10 @@ static int roll(int chance){
  seed=seed*1664525u+1013904223u;
  return (seed>>16)%100<(unsigned)chance;
 }
+#include "mastery.h"
 static int price(Unit*u,Skill*k){
  int cost=k->mp;
+ if(has(u,22))cost-=pct(cost,15);
  if(role(u)==140)cost-=pct(cost,get(u,0)->power);
  return cost;
 }
@@ -78,6 +80,7 @@ void reset(Unit*u){
  State*s=st(u);
  for(int j=0;j<sizeof(State);j++)((B*)s)[j]=0;
  anim(u)[1]=anim(u)[3]=0;
+ gain[u-units]=wings[u-units]=0;earn(u,5);syncMove(u);
 }
 static void step(Unit*u,int add){
  int v=min(add,15-min(u->move,15));u->move+=v;st(u)->step+=v;
@@ -118,7 +121,8 @@ static int inSupport(Unit*u,Unit*focus,Unit*v){
 }
 static int support(Unit*u,Skill*k,Unit*best){
  if(!ok(best)||!eligible(u,best)||!spend(u,k))return 0;
- int p=k->power,q=k->extra,t=k->turns;
+ int p=k->power+pct(k->power,rankBonus(u)),q=k->extra,t=k->turns;
+ earn(u,3);
  each(v)if(inSupport(u,best,v)){
   State*s=st(v);
   if(u->side!=v->side){
@@ -152,6 +156,7 @@ void tick(Unit*u){
  if(s->poison&&!--s->poison){u->status&=~16;s->venom=0;}
  if(s->venom&&(u->status&16)){u->hp=max(1,u->hp-u->maxHP/10);s->venom--;}
  Skill*k=get(u,0);
+ if(has(u,13))each(v)if(live(v)&&monster(v)&&v->side==u->side&&v->leader==u->leader)heal(v,3,0);
  switch(role(u)){
   case 124:case 125:case 134:
    each(v)if(live(v)&&v->side==u->side&&(u->id==134?dist(u,v)<=k->extra:monster(v)&&v->leader==u->leader)){
@@ -173,11 +178,25 @@ int aim(Unit*a,Unit*d,int score,int elem){
   case 121:if(!moved(a))n+=proc(a,k);break;
  }
  if(role(d)==144)n-=proc(d,get(d,0));
+ if(has(a,10)&&!moved(a))n+=10;
  return n-st(a)->blind;
 }
 static int aura(Unit*a,Unit*d,int magic){
  int atk=0,def=0,fear=0;
  each(v)if(live(v)){
+  if(knight(v)){
+   if(v->side==a->side&&monster(a)&&v->leader==a->leader){
+    if(has(v,12))atk=max(atk,5);
+    if(has(v,14))atk=max(atk,8);
+   }
+   if(v->side==d->side){
+    if((has(v,1)||(magic&&has(v,9)))&&dist(d,v)<=2)def=max(def,8);
+    if(monster(d)&&v->leader==d->leader){
+     if(has(v,14))def=max(def,8);
+     if(has(v,23))def=max(def,10);
+    }
+   }
+  }
   Skill*k=get(v,0);if(!k)continue;
   if(v->side==a->side){
    if((v->id==132&&dist(a,v)<=k->extra)||((v->id==123||v->id==125)&&monster(a)&&a->leader==v->leader))
@@ -233,6 +252,7 @@ static void splash(Unit*a,Unit*d,Skill*k,int damage){
  each(v)if(limit>0&&v!=d&&live(v)&&a->side!=v->side&&inBlast(a,d,k,v)){
   effect(a,v,k);limit--;
   int n=revive(v,damage);
+  if(n>=v->hp&&!(v->flags&0x40))defeat(a,v);
   if(n)apply(v,n);
  }
 }
@@ -297,13 +317,26 @@ void impact(Unit*d,int base,Unit*a,int magic){
   }
   base=infused(a,d,base);
  }
+ if((!magic&&has(d,6)&&roll(12))||(has(d,19)&&2*d->hp<d->maxHP&&roll(15)))return;
+ bonus+=rankBonus(a);
+ if(has(a,2)&&!magic)drain=max(drain,12);
+ if(has(a,3)&&roll(10))bonus+=50;
+ if(has(a,5)&&!d->flight)bonus+=12;
+ if(has(a,7)&&d->hp<pct(d->maxHP,30))bonus+=25;
+ if(has(a,8)&&a->maxHP)bonus+=2*((100-a->hp*100/a->maxHP)/10);
+ if(has(a,11))bonus+=min(18,3*moved(a));
+ if(has(a,15)&&((d->status&0x77)||y->weak))bonus+=15;
+ if(has(a,16)&&!x->follow&&a->move<15){x->follow=1;a->move++;}
+ if(has(d,17)&&(((int(*)(Unit*))0x80037a54)(a)&63))bonus-=20;
+ earn(a,cast?5:2);
  bonus+=aura(a,d,magic)+x->atk-x->down+y->vulnerable-y->shield-(magic?y->ward:0);
  if(enemy==143||(enemy==128&&!magic))bonus-=proc(d,guard);
- if(!bonus&&!cast&&!id&&!enemy){apply(d,base);return;}
+ if(!bonus&&!cast&&!id&&!enemy&&!drain&&base<d->hp){apply(d,base);return;}
  int n=min(9999,max(1,pct(base,max(10,100+bonus))));
  if(cast){effect(a,d,k);splash(a,d,k,n);show(a,k);}
  n=revive(d,n);if(!n)return;
  int dealt=min(n,d->hp),kill=n>=d->hp&&!(d->flags&0x40);
+ if(kill)defeat(a,d);
  if(drain)a->hp=min(a->maxHP,a->hp+pct(dealt,drain));
  if(kill&&(id==115||id==145))heal(a,proc(a,p),p->extra);
  if(enemy==130&&magic)a->hp=max(1,a->hp-pct(dealt,proc(d,guard)));

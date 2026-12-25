@@ -1,7 +1,7 @@
 partial class Editor {
     void SkillEditor(bool smoke=false){
         Skill[] defs=Skill.Defaults(),rows=defs.ToArray();
-        using Form win=new(){Text="Skill Editor 0.9  •  Rise of Darkness",Font=Font,BackColor=BackColor,ForeColor=ForeColor,
+        using Form win=new(){Text="Skill Editor 1.1  •  Rise of Darkness",Font=Font,BackColor=BackColor,ForeColor=ForeColor,
             ClientSize=new(976,638),AutoScroll=true,StartPosition=FormStartPosition.CenterParent,AutoScaleMode=AutoScaleMode.Dpi,AutoScaleDimensions=new(96,96)};
         T Add<T>(T c,int x,int y,int w,int h) where T:Control{c.SetBounds(x,y,w,h);win.Controls.Add(c);return c;}
         Label L(string s,int x,int y,int w=125,int h=26)=>Add(new Label{Text=s},x,y,w,h);
@@ -98,8 +98,9 @@ partial class Editor {
             try{
                 string json=Skill.Json(rows),dest=dlg.SelectedPath;
                 string folder=await Task.Run(()=>Disc.Export(dir,dest,[],[],all:true,expanded:true,skills:rows));
+                MasteryCard.NewFile(Path.Combine(folder,MasteryCard.Name),MasteryCard.Create());
                 File.WriteAllText(Path.Combine(folder,"Rise-80.skills.json"),json);
-                saved=rows.ToArray();MessageBox.Show(win,"Đã xuất hai đĩa và cấu hình tại "+folder);
+                saved=rows.ToArray();MessageBox.Show(win,"Đã xuất hai đĩa, cấu hình và thẻ Rise-Mastery.mcd cho khe 2 tại "+folder);
             }catch(Exception ex){MessageBox.Show(win,ex.Message);}
             finally{win.Enabled=true;writing=false;}
         };

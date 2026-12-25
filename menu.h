@@ -12,7 +12,7 @@ static int expanded(Unit*u){return ok(u)&&live(u)&&(unsigned)(u->id-112)<34;}
 int canAttack(void){
  int native=((int(*)(void))0x800c43dc)();
  Unit*u=current;
- return native||(expanded(u)&&(get(u,2)||get(u,1)));
+ return native||(ok(u)&&live(u)&&knight(u))||(expanded(u)&&(get(u,2)||get(u,1)));
 }
 void cancelTarget(void){
  menu->pending=menu->armed=menu->target=0;
@@ -74,6 +74,7 @@ static void paint(Unit*u,int count,B*flags){
  if(row==2&&!nearest(u))tip="No target";
  if(k&&price(u,k)>u->mp)tip="Not enough MP";
  text(tip,24,152,83,white);
+ if(knight(u))text("> Mastery",196,152,83,white);
  finishPanel();
 }
 static void finishPanel(void){
@@ -84,8 +85,15 @@ static void finishPanel(void){
  ((void(*)(W*,W*))0x800553ec)((W*)(REG(0x800a67a0)+444),p);
 }
 #include "targeting.h"
+#include "master-menu.h"
 void commands(int count,B*flags){
  Unit*u=current;
+ if(ok(u)&&live(u)&&knight(u)){
+  int empty=!normal(count,flags)&&!get(u,1)&&!get(u,2);
+  if(phase==10||(empty&&phase==0)||((phase==0||phase==1||phase==7)&&(pad&0x2000))){
+   manager(u,empty);return;
+  }
+ }
  if(!expanded(u)||(!get(u,1)&&!get(u,2))){
   menu->pending=0;nativeList(count,flags);return;
  }

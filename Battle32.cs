@@ -3,7 +3,7 @@ using static Independent;
 
 // R3000 emitter for the expanded-memory edition. All addresses here are physical.
 static class Battle32 {
-    const int Ext=0x200000,Blob=0xa7000,Size=0x98000;
+    const int Ext=0x200000,Blob=0xa7000,Size=0x9c000;
     const int Boot=0xa6800, Frames=Ext+0x8000, Motion=Ext+0x1000;
     const int NewSectors=303+Size/2048;
     public const int OffsetFromEnd=800;
@@ -42,8 +42,8 @@ static class Battle32 {
             c.Emit(0xad090000,0xad000004);
         }
         if(skills){
-            int[] sites=[0x36ed4,0x386ec,0x390a8,0x367ac,0x3a6d0,0x3c068,0x36434,0x15520,0x15528,0x15530,0x15538,0x15540,0x15548,0x3f904,0x3f8cc,0x3f8e8];
-            uint[] expected=[0x0c00dea5,0x0c00dea5,0x0c00dea5,0x0c00ddf3,0x9603003c,0x0c00f045,0x0c00e573,0,0,0,0,0,0,0x0c00d8e6,0x0c00e255,0x0c00e096];
+            int[] sites=[0x36ed4,0x386ec,0x390a8,0x367ac,0x3a6d0,0x3c068,0x36434,0x15520,0x15528,0x15530,0x15538,0x15540,0x15548,0x3f904,0x3f8cc,0x3f8e8,0x364c0,0x382d4,0x389d0];
+            uint[] expected=[0x0c00dea5,0x0c00dea5,0x0c00dea5,0x0c00ddf3,0x9603003c,0x0c00f045,0x0c00e573,0,0,0,0,0,0,0x0c00d8e6,0x0c00e255,0x0c00e096,0x0c00d9c8,0x0c00ddbd,0x0c00ddbd];
             for(int j=0;j<sites.Length;j++){
                 if(BitConverter.ToUInt32(exe,sites[j]-0xf800)!=expected[j])throw new InvalidDataException($"Sai vị trí {sites[j]:X}");
                 c.Set(8,0x80000000u+(uint)sites[j]);c.Set(9,Jump(Ext+0x90000+j*8)|(j>=7&&j<=12?0u:0x04000000u));
@@ -149,7 +149,7 @@ static class Battle32 {
         }
         if(skills!=null){
             var code=File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"skills.mips"));
-            if(code.Length is <128 or >0x8000)throw new InvalidDataException("skills.mips");
+            if(code.Length is <128 or >0xc000)throw new InvalidDataException("skills.mips");
             code.CopyTo(ext,0x90000);
             Skill.Validate(skills);
             foreach(var s in skills){

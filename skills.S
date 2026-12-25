@@ -34,6 +34,12 @@ j aiAction
 li $6,1
 j aiAction
 li $6,2
+j retaliation
+nop
+j nativeCast
+move $7,$20
+j nativeCast
+move $7,$19
 counterstub:
 lui $8,0x8020
 sw $4,0x5ff4($8)

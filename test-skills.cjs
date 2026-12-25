@@ -209,6 +209,45 @@ module.exports=(mem,run,r,json,exe,read)=>{
  run(0xc5248,0xc5250,pc=>{if(pc===0x20470&&mem.toString('ascii',r[4]&0x7fffff,(r[4]&0x7fffff)+4)==='Hits')seen=true;});
  assert(seen);
  console.log('AI 34 damage / 12 support, MP fallback, 112 native routes, manual targets and AoE OK');
+ // Mastery uses knight identity, independently of the battle position and class.
+ const profile=0x209000;
+ function mastery(c,n){
+  const bit=c<60?9*c:540+5*(c-60),p=profile+(bit>>3),shift=bit%8,mask=c<60?511:31;
+  if(n!==undefined)set(p,(half(p)&~(mask<<shift))|(n<<shift));
+  return (half(p)>>shift)&mask;
+ }
+ function knight(id=1,level=20){
+  init(id);mem[a]=3;mem[a+67]=level;runInit();
+ }
+ knight();assert.equal(mastery(1),5);
+ for(let i=0;i<30;i++)hit();
+ assert.equal(mastery(1),50);
+ for(const [value,n] of [[49,100],[50,103],[120,105],[200,108],[300,108]]){
+  mastery(1,value);assert.equal(hit(),n);
+ }
+ knight(112);assert.equal(mastery(44),5);assert.equal(mastery(1),300);
+ mastery(44,299);hit();assert.equal(mastery(44),300);
+ mastery(45,300);open();key(0x2000);assert.equal(word(phase),10);
+ key(0x2000);assert.equal(mastery(60),2); // current class is excluded
+ key(0x4000);key(0x2000);assert.equal(mastery(61),17);
+ key(64);assert.equal(word(phase),7);
+ for(let level of [9,10,19,20]){
+  knight(2,level);set(a+42,500);hit();assert.equal(half(a+42),level>=10?512:500);
+ }
+ for(let i=0;i<60;i++)mastery(i,300);
+ mastery(60,0);mastery(61,0);knight(0);write(phase,0);write(0xa6b84,ram(a));key(0x2000);
+ for(let p=1;p<=23;p++){key(0x2000);assert.equal(mastery(60),p);}
+ key(0x2000);assert.equal(mastery(60),0);
+ mastery(61,21);mem[a+74]=1;runInit();assert.equal(mem[a+73],5);
+ knight(1,19);mem[a+74]=1;runInit();assert.equal(mem[a+73],4);
+ mastery(61,22);knight(120);selected();assert.equal(half(a+44),406);
+ for(const [site,reg,actor] of [[0x382d4,20,19],[0x389d0,19,18]]){
+  knight(10);set(a+44,200);r[4]=ram(a);r[actor]=ram(a);r[reg]=100;
+  run(site,0x376f4);assert.equal(half(a+44),215);
+ }
+ mem.fill(0,profile,profile+69);knight(1);mem[d]=3;mem[d+40]=3;set(d+42,20);
+ mem[0xaec19]=0;mem[0x962fc]=7;hit();assert.equal(mastery(1),50);
+ console.log("Mastery ranks, cap, 23 passives, level gates, movement, MP rebate and castle OK");
  const orig=fs.openSync((process.env.BGE_DIR||'H:/PSP/BGE VH/BGE VH')+'/Brigandine - Grand Edition (Japan) (Disc '+process.argv[2].match(/Disc(\d)/)[1]+').bin','r');
  const sectors=Buffer.alloc(302*2352);fs.readSync(orig,sectors,0,sectors.length,24*2352);
  const clean=Buffer.concat(Array.from({length:302},(_,j)=>sectors.subarray(j*2352+24,j*2352+2072)));

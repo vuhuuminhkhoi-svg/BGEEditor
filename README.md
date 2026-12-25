@@ -1,6 +1,14 @@
 # BGEEditor
 Based on the idea of the mod Rise of the Darkness for Brigandine GE, this repo is 100% vibe code with Codex
 
+## Rise of Darkness 1.1 · Thử nghiệm
+
+[Class Mastery, Passive Manager và hướng dẫn lưu tiến trình](MASTERY11.md)
+
+Mở **Skill Editor** để xuất hai đĩa kèm thẻ Rise-Mastery.mcd. Dùng RAM 8 MB và gắn thẻ riêng ở khe 2. Sau mỗi lần khởi động lại, vào lệnh tấn công của Rune Knight, nhấn → và chọn Load A hoặc Load B. Dùng **Passive Manager** khi đã đóng giả lập để xem hoặc chỉnh XP và hai ô kế thừa. Có 16 nội tại kế thừa và 7 nội tại ẩn.
+
+Đã thử khởi động hai CUE và chạy trận mẫu trên DuckStation, gồm lưu thủ công, tự lưu và nạp lại qua hai lần khởi động. Chưa kiểm thử trọn trận chiến dịch. Điểm chiếm thành dùng vị trí tướng cuối bị hạ.
+
 ## Rise of Darkness 0.9 · Thử nghiệm
 
 [Hướng dẫn, cách build và giới hạn](TACTICS09.md) · [Danh sách skill](Skills.txt)

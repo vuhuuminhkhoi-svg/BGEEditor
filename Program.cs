@@ -32,7 +32,7 @@ partial class Editor:Form
                     fields.Add(p,f);
                     if(Original(p)!=Disc.Read(other,p,f.Word))throw new InvalidDataException($"Hai đĩa khác nhau tại {p:X}");
                 }
-        Text="Brigandine GE   /   Mod Editor 0.9     •     BGE VH";
+        Text="Brigandine GE   /   Mod Editor 1.1     •     BGE VH";
         AutoScaleMode=AutoScaleMode.Dpi; AutoScaleDimensions=new SizeF(96,96);
         Font=new Font("Segoe UI",10);
         Size=new Size(1240,760);MinimumSize=new Size(960,540);
@@ -52,7 +52,7 @@ partial class Editor:Form
             button.FlatAppearance.BorderSize=0;
             button.Click+=action;return button;
         }
-        top.Controls.AddRange([category,search,ActionButton("Skill Editor • 80 / Menu",(_,_)=>SkillEditor(),true),ActionButton("34 class + hoạt ảnh",(_,_)=>ShowRoster(),true),ActionButton("Gói 5 class",(_,_)=>NewWindow()),ActionButton("Hoàn tác",(_,_)=>Undo()),ActionButton("Khôi phục ô",(_,_)=>{
+        top.Controls.AddRange([category,search,ActionButton("Passive Manager",(_,_)=>PassiveManager(),true),ActionButton("Skill Editor",(_,_)=>SkillEditor(),true),ActionButton("34 class + hoạt ảnh",(_,_)=>ShowRoster(),true),ActionButton("Gói 5 class",(_,_)=>NewWindow()),ActionButton("Hoàn tác",(_,_)=>Undo()),ActionButton("Khôi phục ô",(_,_)=>{
             if(grid.CurrentCell?.Tag is int p){Change(p,Original(p));Render();}
         }),ActionButton("Đặt lại tất cả",(_,_)=>{if(HasChanges&&Confirm("Xóa mọi thay đổi đang mở?"))Replace(new Mod([],[],[]));})]);
         bottom.Controls.AddRange([ActionButton("Mở mod",(_,_)=>OpenMod()),ActionButton("Lưu mod JSON",(_,_)=>SaveMod()),
@@ -154,13 +154,24 @@ partial class Editor:Form
     [STAThread]
     static int Main(string[] args){
         try{
-            if(args.Length==1&&args[0]=="--ui-test"){ApplicationConfiguration.Initialize();using var app=new Editor(Disc.DefaultDir);app.Smoke();return 0;}
+            if(args.Length==2&&args[0]=="--check-card"){
+                var card=File.ReadAllBytes(args[1]);
+                for(int i=0;i<2;i++){
+                    MasteryCard.Validate(card,i);
+                    int r=MasteryCard.Index(i,0);
+                    Console.WriteLine($"Mastery {(i==0?"A":"B")} OK   Knight 0   Daimyo {MasteryCard.Get(card,r,46)} XP   slots {MasteryCard.Get(card,r,60)}, {MasteryCard.Get(card,r,61)}");
+                }
+                return 0;
+            }
+            if(args.Length==2&&args[0]=="--new-card"){MasteryCard.NewFile(args[1],MasteryCard.Create());return 0;}
+            if(args.Length==1&&args[0]=="--ui-test"){ApplicationConfiguration.Initialize();using var app=new Editor(Disc.DefaultDir);app.Smoke();app.PassiveManager(true);return 0;}
             if(args.Length==2&&args[0]=="--skills"){
                 ApplicationConfiguration.Initialize();using var app=new Editor(Disc.DefaultDir);app.SkillEditor(true);
                 var skills=Skill.Defaults();var json=Skill.Json(skills);
                 Console.WriteLine("UI + JSON 80 OK");
                 if(args[1]=="quick")return 0;
                 var resultPath=Disc.Export(Disc.DefaultDir,args[1],[],[],all:true,expanded:true,skills:skills);
+                MasteryCard.NewFile(Path.Combine(resultPath,MasteryCard.Name),MasteryCard.Create());
                 File.WriteAllText(Path.Combine(resultPath,"Rise-80.skills.json"),json);Console.WriteLine(resultPath);return 0;
             }
             if(args.Length==2&&args[0]=="--32-test"){Console.WriteLine(Disc.Export(Disc.DefaultDir,args[1],[],[],all:true,expanded:true));return 0;}
