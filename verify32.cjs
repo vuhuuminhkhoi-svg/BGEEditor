@@ -7,6 +7,7 @@ function read(lba,n){
 const dir=read(22,1),exe=read(dir.readUInt32LE(650),dir.readUInt32LE(658)/2048);
 assert.equal(exe.length,exe.readUInt32LE(28)+2048);
 assert.equal(exe.readUInt32LE(16),0x800a6800);
+assert.equal(exe.readUInt32LE(0x320fc-0xf800),0x322300ff,"text checksum detour: black screen on DuckStation");
 for(const size of [2,8]){
  const mem=Buffer.alloc(size<<20),mask=mem.length-1,r=new Int32Array(32);
  const ptr=p=>mem.readUInt32LE(p)&mask,base=0x99960;

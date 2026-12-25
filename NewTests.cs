@@ -33,6 +33,7 @@ static class NewTests {
         byte[] result=new byte[b.Length];
         input.ReadExactly(b);output.ReadExactly(result);
         var sectors=all?FullRoster.Apply(b):Independent.Apply(b,Example);
+        sectors.Add(Disc.SkipTextCheck(b));
         foreach(int s in sectors)Disc.Repair(b.AsSpan(s*2352,2352));
         if(!result.SequenceEqual(b)||input.Length!=output.Length)throw new Exception("patch");
         while(input.Position<input.Length){

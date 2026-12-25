@@ -36,6 +36,7 @@ static class Checks {
             using var dst=File.OpenRead(Path.Combine(folder,$"BGE-Mod-Disc{d}.bin"));
             var a=new byte[2352*800];var c=new byte[a.Length];
             src.ReadExactly(a);dst.ReadExactly(c);
+            Disc.Repair(a.AsSpan(Disc.SkipTextCheck(a)*2352,2352));
             foreach(int s in changes.Keys.Concat(extra.Keys).Select(k=>k/2352).Distinct()){
                 var actual=c.AsSpan(s*2352,2352);
                 var repaired=actual.ToArray(); Disc.Repair(repaired);

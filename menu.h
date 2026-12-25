@@ -34,8 +34,9 @@ static void digits(int n,int x,int y,int col){
  do{buf[--i]='0'+n%10;n/=10;}while(n&&i);
  text(buf+i,x,y,83,col);
 }
+// 0x800c43dc stores 1 for an attack that is out of range and 0 for a usable one.
 static int normal(int count,B*flags){
- for(int i=0;i<count&&i<3;i++)if(flags[i])return 1;
+ for(int i=0;i<count&&i<3;i++)if(!flags[i])return 1;
  return 0;
 }
 static void finishPanel(void);
@@ -89,8 +90,9 @@ static void finishPanel(void){
 void commands(int count,B*flags){
  Unit*u=current;
  if(ok(u)&&live(u)&&knight(u)){
+  // The native list opens through 0 and 1, then waits for input in 2.
   int empty=!normal(count,flags)&&!get(u,1)&&!get(u,2);
-  if(phase==10||(empty&&phase==0)||((phase==0||phase==1||phase==7)&&(pad&0x2000))){
+  if(phase==10||(empty&&phase==0)||((phase<=2||phase==7)&&(pad&0x2000))){
    manager(u,empty);return;
   }
  }

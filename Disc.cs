@@ -95,6 +95,17 @@ static class Disc
         Parity(s[12..],52,43,86,88);
         BitConverter.TryWriteBytes(s[12..],header);
     }
+    // The VH text routine (0x800320FC) detours into a checksum at 0x8006FA14.
+    // It fails even on the untouched discs and then stores to 0x080Bxxxx, an
+    // unmapped address: DuckStation raises a bus error and the game stays black.
+    // Restore the detour's own final instruction, andi v1,s1,0xff, in its place.
+    public const int TextCheck=0x35784;
+    public static int SkipTextCheck(byte[] b){
+        if(BitConverter.ToUInt32(b,TextCheck)!=0x0801be85||BitConverter.ToUInt32(b,TextCheck+8)!=0x2c620032)
+            throw new InvalidDataException($"Sai lệnh kiểm tra chữ {TextCheck:X}");
+        BitConverter.TryWriteBytes(b.AsSpan(TextCheck),0x322300ffu);
+        return TextCheck/Sector;
+    }
     public static string Export(string dir,string dest,Dictionary<int,int> edits,Dictionary<int,Field> fields,Mod? mod=null,Addition[]? pack=null,bool all=false,bool expanded=false,Skill[]? skills=null){
         string folder=Path.Combine(dest,"BGE-Mod-"+DateTime.Now.ToString("yyyyMMdd-HHmmss-fff"));
         Directory.CreateDirectory(folder);
@@ -112,6 +123,7 @@ static class Disc
                 b[p]=(byte)v; sectors.Add(p/Sector);
                 if(fields[p].Word){int q=At(p,1); b[q]=(byte)(v>>8); sectors.Add(q/Sector);}
             }
+            sectors.Add(SkipTextCheck(b));
             foreach(int i in sectors)Repair(b.AsSpan(i*Sector,Sector));
             output.Write(b);
             int n;

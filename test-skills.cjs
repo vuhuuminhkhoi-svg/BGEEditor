@@ -28,6 +28,7 @@ module.exports=(mem,run,r,json,exe,read)=>{
   r.fill(0);r[29]=ram(0x1fff00);
  }
  const write=(p,v)=>mem.writeUInt32LE(v>>>0,p);
+ let blocked=0; // native flag: 1 = out of range
  const menu=0x205800,phase=0xa6854,buttons=0xa67b4;
  // Capture strings while executing the original glyph and panel routines.
  for(const addr of [0x21918,0xcb42c]){
@@ -37,7 +38,7 @@ module.exports=(mem,run,r,json,exe,read)=>{
   write(buttons,v);write(0xa67c0,0x80140000);
   write(0xa67a0,ram(0x141000));write(0xa6754,ram(0x142000));write(0xa676c,ram(0x145000));write(0xa6738,ram(0x146000));
   r[28]=ram(0xa5fc8);
-  r[4]=count;r[20]=ram(0xe7f00);mem[0xe7f00]=1;
+  r[4]=count;r[20]=ram(0xe7f00);mem[0xe7f00]=blocked;
   let lines=[];
   run(0xc4eac,end,pc=>{
    if(pc===0x20470){let at=r[4]&0x7fffff;lines.push(mem.toString('ascii',at,mem.indexOf(0,at)))}
@@ -235,6 +236,12 @@ module.exports=(mem,run,r,json,exe,read)=>{
   knight(2,level);set(a+42,500);hit();assert.equal(half(a+42),level>=10?512:500);
  }
  for(let i=0;i<60;i++)mastery(i,300);
+ // An original class sits in native phase 2 while its attack list is open.
+ knight(0);write(0xa6b84,ram(a));write(phase,2);key(0x2000);assert.equal(word(phase),10);
+ key(64);assert.equal(word(phase),2);
+ // In range the original list opens. Out of range Mastery opens directly.
+ blocked=0;knight(0);write(phase,0);key(0,1,0xc49dc);
+ blocked=1;knight(0);write(phase,0);key(0);assert.equal(word(phase),10);blocked=0;
  mastery(60,0);mastery(61,0);knight(0);write(phase,0);write(0xa6b84,ram(a));key(0x2000);
  for(let p=1;p<=23;p++){key(0x2000);assert.equal(mastery(60),p);}
  key(0x2000);assert.equal(mastery(60),0);
