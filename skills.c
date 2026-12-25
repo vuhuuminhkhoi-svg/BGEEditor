@@ -386,3 +386,4 @@ void reach(int x,int y,int range,int flags){
 #include "menu.h"
 #include "ai.h"
 
+#include "overlay.h"

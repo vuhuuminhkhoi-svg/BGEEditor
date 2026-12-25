@@ -2,7 +2,7 @@
 // customised set is held to the same rules as the defaults.
 const assert=require('node:assert/strict');
 module.exports=t=>{
- const {mem,run,r,init,key,hit,confirm,word,half,write,set,ram,a,d,b,menu,phase,fs,ai,addUnit}=t;
+ const {mem,run,r,init,key,hit,confirm,word,half,write,set,ram,a,d,b,menu,phase,fs,ai,addUnit,fx}=t;
  const all=JSON.parse(fs.readFileSync(t.file)),monsters=all.filter(k=>k.Monster).map(k=>k.Owner);
  const table=0x2a0100,gauge=0x205a00,state=u=>0x205000+(u-a)/96*19;
  const slot=k=>k.Monster?228+monsters.indexOf(k.Owner):k.Owner+(k.Ultimate?114:0);
@@ -103,5 +103,63 @@ module.exports=t=>{
  if(common){hero(6,9);write(phase,0);write(0xa6b84,ram(a));assert(!key(0).includes(common.Name));
   hero(6,10);write(phase,0);write(0xa6b84,ram(a));assert(key(0).includes(common.Name));}
  console.log(`Arts: ${hurt} damage, ${helped} support or curse, class changes, cost, cancel, miss and splash OK`);
+ // Computer turns: holds, spends and retargets for a reason.
+ {
+  const heroFoe=()=>{mem[d]=3;mem[d+40]=1;};
+  const full=()=>{hero(0);mem[gauge]=100;set(a+44,0);set(d+42,4000);set(d+60,4000);};
+  full();ai();assert.equal(mem[gauge]>=100,true,'holds for a lone healthy monster');
+  full();heroFoe();ai();assert(mem[gauge]<100,'spends on a commander');assert(half(d+42)<4000);
+  full();const crowd=addUnit(61,1,1);ai();assert(mem[gauge]<100,'spends on a crowd');assert(mem.readInt16LE(crowd+42)<400);
+  full();set(d+42,90);ai();assert(half(d+42)===0||half(d+42)>32767,'finishes');
+  full();mem[gauge]=99;heroFoe();ai();assert(mem[gauge]>=99,'never spends a partial gauge');
+  // Without MP a Unique is out of reach, with MP it is used on a commander.
+  const uni=all.find(k=>!k.Monster&&!k.Ultimate&&k.Owner===0);
+  hero(0);heroFoe();set(d+42,4000);set(d+60,4000);set(a+44,0);ai();assert.equal(half(a+44),0);
+  let used=0;for(let i=0;i<12&&!used;i++){hero(0);write(0x205ff0,i*7919);heroFoe();set(d+42,4000);set(d+60,4000);ai();used=500-half(a+44);}
+  assert.equal(used,uni.MP,'AI unique');
+  // A healer saves a dying ally instead of swinging.
+  const healer=tops.find(k=>!k.Monster&&kinds.indexOf(k.Kind)===2&&k.Owner>5);
+  hero(healer.Owner);mem[gauge]=100;mem[b]=1;mem[b+41]=61;set(b+42,80);set(d+42,4000);set(d+60,4000);ai();
+  assert(half(b+42)>80&&mem[gauge]<100,'AI heals');
+  // Every art must survive a computer turn: no crash, no overspending.
+  for(const k of all.filter(k=>k.Enabled)){owner(k);heroFoe();set(d+42,3000);set(d+60,4000);set(b+42,300);ai();
+   assert(half(a+44)<=500&&half(a+42)<=half(a+60),k.Name);assert.equal(word(menu+4),0);assert.equal(word(menu+20),0);}
+  console.log('Art AI: hold, commander, crowd, finish, gauge, MP, heal and '+all.length+' arts OK');
+ }
+ // Effect overlay: chain in front of the unit, for stock and expanded classes.
+ const frames=0x208000,chainAt=0x209000;
+ for(const [cls,sprite] of [[0,0x150000],[5,0x150000],[112,frames+8*3],[145,frames+33*64]])for(const k of [all[0],tops[0]]){
+  init(cls);const f=fx(a);
+  mem.fill(0,0x150000,0x150020);mem.set([1,2,3,4,16,24,0,1],0x150000);mem.set([5,6,7,8,16,24,0,0x40],0x150008); // two parts
+  write(a+24,ram(sprite));mem.writeUInt32LE(ram(sprite),a+24);
+  mem[f+4]=k.Ultimate?60:24;mem[f+5]=k.Style;mem[f+6]=+k.Ultimate;mem[f+7]=2;
+  const n=k.Ultimate?4:1,seen=new Set(),draw=()=>{r[16]=ram(a);r[29]=ram(0x1fff00);run(0xcd864,0x1e264);return r[4]&0x7fffff;};
+  assert.equal(draw(),sprite);assert.equal(draw(),sprite); // start delay
+  for(let i=0;i<(k.Ultimate?60:24);i++){
+   assert.equal(draw(),chainAt);
+   const list=[...Array(n)].map((_,j)=>half(0x209200+2*j));seen.add(list[0]);
+   list.forEach((v,j)=>{const big=k.Ultimate;
+    assert(big?v>=640&&v<832:v>=832&&v<856);
+    assert.deepEqual([...mem.subarray(chainAt+8*j,chainAt+8*j+7)],[...mem.subarray(frames+8*v,frames+8*v+7)]);assert(mem[chainAt+8*j+7]&1);});
+   const parts=cls<112?2:1;
+   for(let j=0;j<parts;j++){
+    assert.deepEqual([...mem.subarray(chainAt+8*(n+j),chainAt+8*(n+j)+8)],[...mem.subarray(sprite+8*j,sprite+8*j+8)]);
+    assert.equal(half(0x209200+2*(n+j)),cls<112?0xffff:(sprite-frames)/8);
+   }
+   assert.equal(mem[chainAt+8*(n+parts-1)+7]&1,0);
+  }
+  assert.equal(seen.size,k.Ultimate?6:3);assert.equal(draw(),sprite);
+  // Each chain entry must upload its own texture and take the art palette.
+  mem[f+4]=5;draw();
+  for(let j=0;j<=n;j++)for(const [site,reg] of [[0x1e7e8,20],[0x1ea94,20],[0x1ee64,15]]){
+   write(0x140070,0);set(0x11223e-0x112230+0x112230,0x1234);set(0x11223e,0x1234);
+   r[3]=0x00112230;r[5]=0x140000;r[reg]=ram(chainAt+8*j+7);run(site,site+8);
+   const idx=half(0x209200+2*j),link=word(0x140070)&0x1fffffff;
+   if(idx===0xffff){assert.equal(link,0x112230);assert.equal(half(0x11223e),0x1234);continue;}
+   const src=0x210000+1024*idx;assert(mem.subarray(link%0x800000+4,link%0x800000+572).equals(mem.subarray(src,src+568)));
+   assert.equal(half(0x11223e),idx>=640?0x781b:0x1234);
+  }
+ }
+ console.log('Overlay: 4 classes, big and small effects, delay, chain, textures and palettes OK');
  return {all,hero,owner,go,use,at,slot,state,gauge,damages,kinds};
 };

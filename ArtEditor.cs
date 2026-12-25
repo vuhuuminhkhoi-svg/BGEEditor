@@ -7,8 +7,10 @@ partial class Editor {
         T Add<T>(T c,int x,int y,int w,int h) where T:Control{c.SetBounds(x,y,w,h);win.Controls.Add(c);return c;}
         var search=Add(new TextBox{PlaceholderText="Tìm tướng, quái hoặc kỹ năng…"},18,18,420,32);
         var list=Add(new ListBox{IntegralHeight=false,BorderStyle=BorderStyle.None},18,56,420,520);
-        var title=Add(new Label{Font=new(Font.FontFamily,14,FontStyle.Bold),AutoEllipsis=true},458,16,525,34);
-        var info=Add(new Label(),458,54,525,88);
+        var title=Add(new Label{Font=new(Font.FontFamily,14,FontStyle.Bold),AutoEllipsis=true},458,16,385,34);
+        var info=Add(new Label(),458,54,382,88);
+        var view=Add(new PictureBox{BackColor=Color.FromArgb(24,34,48)},850,12,130,130);int tick=0;
+        using var timer=new System.Windows.Forms.Timer{Interval=165};timer.Tick+=(_,_)=>{tick++;view.Invalidate();};
         var grid=Add(new PropertyGrid{ToolbarVisible=false,PropertySort=PropertySort.Categorized},458,146,525,430);
         Button Btn(string s,int x,int w,Action act){
             var b=Add(new Button{Text=s},x,592,w,42);
@@ -22,6 +24,9 @@ partial class Editor {
             var a=rows[i];title.Text=$"{Owner(a)}   /   {a.Name}";
             info.Text=(a.Ultimate?"Ultimate  •  Rune Gauge 100%"+(a.Monster||a.Owner<Art.Kings?"":"  •  cấp 10"):$"Unique  •  {a.MP} MP")+$"  •  {a.Points():0} điểm cân bằng\n"+a.Describe();
         }
+        view.Paint+=(_,e)=>{int i=Index();if(i<0)return;var a=rows[i];if(a.Style is <0 or >7)return;
+            e.Graphics.InterpolationMode=System.Drawing.Drawing2D.InterpolationMode.NearestNeighbor;e.Graphics.PixelOffsetMode=System.Drawing.Drawing2D.PixelOffsetMode.Half;
+            ArtFrames.Draw(e.Graphics,a.Style,a.Ultimate?tick%6:6+tick%3,new(1,1,128,128));};
         void Filter(){
             list.BeginUpdate();list.Items.Clear();
             for(int i=0;i<rows.Length;i++)if(Title(rows[i]).Contains(search.Text.Trim(),StringComparison.OrdinalIgnoreCase))list.Items.Add(i);
@@ -48,7 +53,7 @@ partial class Editor {
         var accept=Btn("Dùng cho lần xuất tiếp theo",690,293,()=>{Art.Validate(rows);result=rows;win.Close();});
         accept.BackColor=Color.Teal;accept.ForeColor=Color.White;accept.FlatStyle=FlatStyle.Flat;
         Filter();
-        if(!smoke){win.ShowDialog(this);return result;}
+        if(!smoke){timer.Start();win.ShowDialog(this);return result;}
         for(int i=0;i<rows.Length;i++){list.SelectedIndex=i;if(info.Text.Length<20)throw new Exception("Art UI");}
         search.Text="zzz";search.Text="Lance";if(list.Items.Count==0)throw new Exception("Art search");
         if(Art.Json(Art.Parse(Art.Json(rows)))!=Art.Json(defs))throw new Exception("Art JSON");

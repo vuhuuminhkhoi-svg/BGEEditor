@@ -40,11 +40,29 @@ j nativeCast
 move $7,$20
 j nativeCast
 move $7,$19
+j overlaystub
+nop
 counterstub:
 lui $8,0x8020
 sw $4,0x5ff4($8)
 j counter
 move $4,$17
+overlaystub:
+addiu $sp,$sp,-40
+sw $ra,36($sp)
+sw $5,20($sp)
+sw $6,24($sp)
+sw $7,28($sp)
+move $5,$4
+jal overlay
+move $4,$16
+move $4,$2
+lw $5,20($sp)
+lw $6,24($sp)
+lw $7,28($sp)
+lw $ra,36($sp)
+j drawunit
+addiu $sp,$sp,40
 strike:
 j impact
 move $7,$zero

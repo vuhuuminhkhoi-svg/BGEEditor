@@ -3,7 +3,7 @@ using static Independent;
 
 // R3000 emitter for the expanded-memory edition. All addresses here are physical.
 static class Battle32 {
-    const int Ext=0x200000,Blob=0xa7000,Size=0xb0000;
+    const int Ext=0x200000,Blob=0xa7000,Size=0xe6000;
     const int Boot=0xa6800, Frames=Ext+0x8000, Motion=Ext+0x1000;
     const int NewSectors=303+Size/2048;
     public const int OffsetFromEnd=1000;
@@ -50,6 +50,8 @@ static class Battle32 {
                 c.Emit(0xad090000);
                 if(j==4)c.Emit(0xad000004);
             }
+            // Original classes show art effects too, so drop the class guard.
+            c.Set(8,0x800154f0);c.Set(9,Jump(Ext+0x500));c.Emit(0xad090000,0xad000004);
         }
         // Update only class records 112..145. The unextended pointers remain
         // available in the executable in case the memory probe fails.
@@ -68,8 +70,20 @@ static class Battle32 {
         c.Save();
         c.Emit(index==2?0x01e04021u:0x02804021u); // descriptor + 7
         c.Set(9,0x80000000+Frames+7);
-        c.Emit(0x01094023,0x2d091000);
+        c.Emit(0x01094023,0x2d093000);
         c.Branch(0x11200000,"pass");
+        // Entries 512..527 are the chain built by overlay(). A parallel table
+        // names the frame behind each entry, 0xffff for a stock sprite.
+        c.Emit(0x2509f000,0x2d2a0080);
+        c.Branch(0x11400000,"direct",0x00094882);
+        c.Emit(0x3c0a8021,0x012a4821,0x95299200,0,0x000940c0,0x2d290600);
+        c.Branch(0x11200000,"pass");
+        c.Label("direct");
+        // Art frames bring their own palette, whatever class is being drawn.
+        c.Emit(0x2d091400);
+        c.Branch(0x15200000,"clut");
+        c.Emit(0x00034a00,0x00094a02,0x3c0a8000,0x012a4825,0x340a781b,0xa52a000e);
+        c.Label("clut");
         c.Emit(0x000841c0,0x3c098021,0x01094021); // packet = base + frame * 1024
         c.Emit(0x3c098020,0x8d2a0ffc,0,0x254a0001,0x314a03ff,0xad2a0ffc,0x000a5280,
             0x3c0b8030,0x014b5025,0x01406021);
@@ -83,7 +97,7 @@ static class Battle32 {
         c.Write(ext,Ext,0x180);
     }
     // OVER2 draws a unit with s0 pointing to its live 0x60-byte record.
-    static void Reactions(byte[] ext){
+    static void Reactions(byte[] ext,bool skills){
         var c=new Code(Ext+0x500);c.Save();
         c.Emit(0x92080029,0x9609002a,0x2508ff90,0x2d0a0022);
         c.Branch(0x11400000,"done");
@@ -115,13 +129,13 @@ static class Battle32 {
         c.Branch(0x11400000,"done",0x25040030);
         c.Emit(0x25040028);
         c.Label("done");c.Restore();
-        c.Emit(Jump(0x1e264),0x02c03821);c.Write(ext,Ext,0x200);
+        c.Emit(Jump(skills?Ext+0x90000+19*8:0x1e264),0x02c03821);c.Write(ext,Ext,0x200);
     }
     static void Word(byte[] bytes,int pos,uint value)=>BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(pos),value);
     static byte[] Extension(Skill[]? skills,Art[]? arts){
         byte[] ext=new byte[Size];
         for(int i=0;i<3;i++)Renderer(ext,i);
-        Reactions(ext);
+        Reactions(ext,skills!=null);
         for(int i=0;i<34;i++){
             int m=Motion-Ext+512*i;
             void Link(int pos,int offset)=>Word(ext,pos,0x80200000u+(uint)offset);
@@ -151,6 +165,12 @@ static class Battle32 {
             var code=File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"skills.mips"));
             if(code.Length is <128 or >0x10000)throw new InvalidDataException("skills.mips");
             code.CopyTo(ext,0x90000);
+            for(int j=0;j<ArtFrames.Count;j++){
+                int n=ArtFrames.First+j,p=0x10000+n*1024;var frame=ArtFrames.All[j];
+                Buffer.BlockCopy(ext,0x10000,ext,p,572);
+                Buffer.BlockCopy(frame.Palette,0,ext,p+12,32);frame.Texels.CopyTo(ext,p+56);
+                ArtFrames.Descriptor(j).CopyTo(ext,0x8000+n*8);
+            }
             Skill.Validate(skills);Art.Write(ext,0xa0000,arts??Art.Defaults());
             foreach(var s in skills){
                 int slot=(s.Id-112)*3+s.Kind;

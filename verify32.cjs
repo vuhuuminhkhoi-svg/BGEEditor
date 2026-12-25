@@ -49,6 +49,14 @@ for(const size of [2,8]){
    case 15:r[t]=imm<<16;break;
    case 35:case 36:delayed=[t,op===35?mem.readInt32LE(a):mem[a]];break;
    case 37:delayed=[t,mem.readUInt16LE(a)];break;case 41:mem.writeUInt16LE(u&65535,a);break;case 40:mem[a]=u;break;
+   // Unaligned loads merge with a load of the same register still in flight.
+
+   case 34:case 38:{
+
+    const old=r[t]>>>0,n=(a&3)*8,w=mem.readUInt32LE(a&~3);
+
+    delayed=[t,(op===34?(w<<(24-n))|(n===24?0:old&(0xffffffff>>>(n+8))):(w>>>n)|(n===0?0:old&(0xffffffff<<(32-n))))|0];break;}
+
    case 42:for(let j=0;j<=(a&3);j++)mem[a-j]=u>>>(24-j*8);break;
    case 46:for(let j=0;j<4-(a&3);j++)mem[a+j]=u>>>(j*8);break;
    case 43:mem.writeInt32LE(u,a);break;

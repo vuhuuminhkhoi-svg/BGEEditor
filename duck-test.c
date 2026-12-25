@@ -73,6 +73,44 @@ static void master(int i){
  int bit=i*9;W p=PROFILE+bit/8,v=300<<(bit%8);
  b(p)|=v;b(p+1)|=v>>8;
 }
+extern void drawcall(W,int,int);
+extern void camera(void);
+#define GP0 0x1f801810u
+#define GP1 0x1f801814u
+static void idle(void){while(!(w(GP1)&0x04000000));}
+static void gp0(W v){w(GP0)=v;}
+// Draw one unit with the stock sprite routine, run its ordering table on the
+// GPU and print the pixels, so the blend can be compared outside the emulator.
+static void scene(int cls,int style,int big,int left){
+ W ot=0x801d8000;
+ init(cls);
+ w(A+24)=w(0x80099960+48*cls+36);
+ b(0x80206000+(A&8191)+5)=style;b(0x80206000+(A&8191)+6)=big;b(0x80206000+(A&8191)+4)=left;
+ for(int i=0;i<256;i++)w(ot+4*i)=0xffffff;
+ w(0x800a67a0)=ot;w(0x800a67b8)=0x801d9000;
+ // The game keeps its polygon pool preset as POLY_FT4.
+ for(W p=0x801d9000;p<0x801d9000+40*20;p+=40){w(p)=0x09000000;w(p+4)=0x2c808080;}
+ w(GP1)=0;w(GP1)=0x04000002;
+ gp0(0xe1000400);gp0(0xe3000000);gp0(0xe407ffff);gp0(0xe5000000);gp0(0xe6000000);
+ idle();gp0(0x02302218);gp0(0);gp0(0x00480050);
+ camera();drawcall(A,32,68);
+ // Same linked-list DMA the game uses.
+ idle();w(0x1f8010f0)|=0x800;w(0x1f8010a0)=ot+0x74;w(0x1f8010a4)=0;w(0x1f8010a8)=0x01000401;
+ while(w(0x1f8010a8)&0x01000000);
+ idle();
+ w(GP1)=0x04000003;gp0(0xc0000000);gp0(0);gp0(0x00440040);
+ msg("SCENE");
+ for(int i=0;i<64*68/2;i++){
+  while(!(w(GP1)&0x08000000));
+  W v=w(GP0);
+  // TTY output is slow, so background pixels are a dot and others three digits.
+  for(int j=0;j<2;j++,v>>=16){
+   if((v&0x7fff)==0x1883){output('.');continue;}
+   for(int k=10;k>=0;k-=5)output('0'+(v>>k&31));
+  }
+  if(i%32==31)output(10);
+ }
+}
 void test(void){
  msg("RISE BOOT");
  if(w(0x8003f904)!=0x0c0a401a||w(0x80015528)!=0x080a4010)fail(900);
@@ -80,6 +118,10 @@ void test(void){
  for(W i=0;i<204800;i+=4)w(0x800b6838+i)=w(0x8018e000+i);
  // No audio engine or battle camera is initialized in this fixture.
  w(0x80021918)=w(0x800cb42c)=0x03e00008;w(0x8002191c)=w(0x800cb430)=0;
+#ifdef SCENES
+ scene(112,0,1,0);scene(112,0,1,35);scene(117,5,1,35);scene(128,3,1,25);scene(113,1,0,12);
+ msg("RISE PASS");return;
+#endif
  int supports=0;
  for(int id=112;id<146;id++){
   W rec=DATA+36*(id-112);
