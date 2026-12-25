@@ -211,7 +211,7 @@ module.exports=(mem,run,r,json,exe,read)=>{
  assert(seen);
  console.log('AI 34 damage / 12 support, MP fallback, 112 native routes, manual targets and AoE OK');
  // Mastery uses knight identity, independently of the battle position and class.
- const profile=0x209000;
+ const profile=0x20b000;
  function mastery(c,n){
   const bit=c<60?9*c:540+5*(c-60),p=profile+(bit>>3),shift=bit%8,mask=c<60?511:31;
   if(n!==undefined)set(p,(half(p)&~(mask<<shift))|(n<<shift));
@@ -239,9 +239,16 @@ module.exports=(mem,run,r,json,exe,read)=>{
  // An original class sits in native phase 2 while its attack list is open.
  knight(0);write(0xa6b84,ram(a));write(phase,2);key(0x2000);assert.equal(word(phase),10);
  key(64);assert.equal(word(phase),2);
- // In range the original list opens. Out of range Mastery opens directly.
- blocked=0;knight(0);write(phase,0);key(0,1,0xc49dc);
- blocked=1;knight(0);write(phase,0);key(0);assert.equal(word(phase),10);blocked=0;
+ // The art menu opens first. Normal attack leads on to the original list, and
+ // with nothing in range the Unique row is still there. Mastery opens directly
+ // only for a knight whose arts are all switched off.
+ const uniqueOn=0x2a0100+5,ultimateOn=uniqueOn+114*56,kept=mem[ultimateOn];
+ blocked=0;knight(0);write(phase,0);key(0);assert.equal(word(phase),7);assert.equal(word(menu+12),0);
+ key(32);assert.equal(word(phase),9);key(0,1,0xc49dc);
+ blocked=1;knight(0);write(phase,0);key(0);assert.equal(word(phase),7);assert.equal(word(menu+12),3);
+ mem[uniqueOn]=mem[ultimateOn]=0;
+ knight(0);write(phase,0);key(0);assert.equal(word(phase),10);blocked=0;
+ mem[uniqueOn]=1;mem[ultimateOn]=kept;
  mastery(60,0);mastery(61,0);knight(0);write(phase,0);write(0xa6b84,ram(a));key(0x2000);
  for(let p=1;p<=23;p++){key(0x2000);assert.equal(mastery(60),p);}
  key(0x2000);assert.equal(mastery(60),0);
@@ -255,6 +262,8 @@ module.exports=(mem,run,r,json,exe,read)=>{
  mem.fill(0,profile,profile+69);knight(1);mem[d]=3;mem[d+40]=3;set(d+42,20);
  mem[0xaec19]=0;mem[0x962fc]=7;hit();assert.equal(mastery(1),50);
  console.log("Mastery ranks, cap, 23 passives, level gates, movement, MP rebate and castle OK");
+ require('./test-arts.cjs')({mem,run,r,init,key,hit,confirm,runInit,word,half,write,set,ram,a,d,b,menu,phase,fx,fs,ai,addUnit,defs,
+  file:require('path').join(require('path').dirname(json),'Rise-Arts.json')});
  const orig=fs.openSync((process.env.BGE_DIR||'H:/PSP/BGE VH/BGE VH')+'/Brigandine - Grand Edition (Japan) (Disc '+process.argv[2].match(/Disc(\d)/)[1]+').bin','r');
  const sectors=Buffer.alloc(302*2352);fs.readSync(orig,sectors,0,sectors.length,24*2352);
  const clean=Buffer.concat(Array.from({length:302},(_,j)=>sectors.subarray(j*2352+24,j*2352+2072)));

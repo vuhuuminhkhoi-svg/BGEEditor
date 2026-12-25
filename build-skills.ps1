@@ -7,5 +7,5 @@ foreach($f in "skills.S","skills.c"){
  if($LASTEXITCODE){throw $f}
 }
 & $z ld.lld -T skills.ld --oformat=binary obj/skills.S.o obj/skills.c.o -o skills.mips
-if($LASTEXITCODE -or (Get-Item skills.mips).Length -gt 49152){throw "skills.mips"}
+if($LASTEXITCODE -or (Get-Item skills.mips).Length -gt 65536){throw "skills.mips"}
 Get-Item skills.mips

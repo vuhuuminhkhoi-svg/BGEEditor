@@ -58,6 +58,7 @@ static int roll(int chance){
  seed=seed*1664525u+1013904223u;
  return (seed>>16)%100<(unsigned)chance;
 }
+#include "arts.h"
 #include "mastery.h"
 static int price(Unit*u,Skill*k){
  int cost=k->mp;
@@ -71,16 +72,16 @@ static int spend(Unit*u,Skill*k){
  if(u->mp<cost)return 0;
  u->mp-=cost;show(u,k);return 1;
 }
-typedef struct { Unit *pending,*armed,*target; int row; Unit *focus; } Menu;
+typedef struct { Unit *pending,*armed,*target; int row; Unit *focus; Art *art; } Menu;
 #define menu ((volatile Menu*)0x80205800)
 #define current (*(Unit* volatile*)0x800a6b84)
 void reset(Unit*u){
  if(!ok(u))return;
- menu->pending=menu->armed=0;
+ menu->pending=menu->armed=0;menu->art=0;
  State*s=st(u);
  for(int j=0;j<sizeof(State);j++)((B*)s)[j]=0;
- anim(u)[1]=anim(u)[3]=0;
- gain[u-units]=wings[u-units]=0;earn(u,5);syncMove(u);
+ anim(u)[1]=anim(u)[3]=anim(u)[4]=0;
+ gauge[u-units]=gain[u-units]=wings[u-units]=0;earn(u,5);syncMove(u);
 }
 static void step(Unit*u,int add){
  int v=min(add,15-min(u->move,15));u->move+=v;st(u)->step+=v;
@@ -122,7 +123,7 @@ static int inSupport(Unit*u,Unit*focus,Unit*v){
 static int support(Unit*u,Skill*k,Unit*best){
  if(!ok(best)||!eligible(u,best)||!spend(u,k))return 0;
  int p=k->power+pct(k->power,rankBonus(u)),q=k->extra,t=k->turns;
- earn(u,3);
+ earn(u,3);charge(u,12);
  each(v)if(inSupport(u,best,v)){
   State*s=st(v);
   if(u->side!=v->side){
@@ -149,6 +150,7 @@ static int support(Unit*u,Skill*k,Unit*best){
 void tick(Unit*u){
  if(!ok(u)||!live(u))return;
  State*s=st(u);
+ charge(u,6);
  if(s->buff&&!--s->buff)expire(u);
  if(s->weak&&!--s->weak)debuff(u,0,0,0,0);
  if(s->follow){u->move-=min(u->move,s->follow);s->follow=0;}
@@ -172,6 +174,7 @@ void tick(Unit*u){
 int aim(Unit*a,Unit*d,int score,int elem){
  int n=((int (*)(Unit*,Unit*,int,int))0x800377cc)(a,d,score,elem);
  if(!ok(a)||!ok(d))return n;
+ if(menu->armed==a&&menu->target==d&&menu->art&&ultimate(menu->art))return 255;
  Skill*k=get(a,0);
  switch(role(a)){
   case 114:case 131:n+=k->extra;show(a,k);break;
@@ -276,13 +279,17 @@ static int infused(Unit*a,Unit*d,int n){
  default:return n;
  }
 }
+#include "artfight.h"
 void impact(Unit*d,int base,Unit*a,int magic){
  if(ok(a))st(a)->noCounter=0;
  if(!ok(a)||!ok(d)||a->side==d->side||base<=0||!live(a)||!live(d)){apply(d,base);return;}
  Skill*p=get(a,0),*k=get(a,1),*guard=get(d,0);
  int id=role(a),enemy=role(d),bonus=0,drain=0;
  State*x=st(a),*y=st(d);
- if(!magic&&enemy==117&&roll(guard->power)){show(d,guard);return;}
+ int armed=menu->armed==a&&menu->target==d;
+ Art*art=armed?menu->art:0;
+ int sure=art&&ultimate(art);
+ if(!sure&&!magic&&enemy==117&&roll(guard->power)){show(d,guard);return;}
  switch(id){
  case 113:if(!magic)drain=proc(a,p);break;
  case 114:case 121:case 144:
@@ -298,11 +305,19 @@ void impact(Unit*d,int base,Unit*a,int magic){
  case 136:if(d->status&17)bonus=proc(a,p);break;
  }
  int cast=0;
- if(menu->armed==a&&menu->target==d){
-  menu->armed=0;
-  cast=spend(a,k);
+ if(armed){
+  menu->armed=0;menu->art=0;
+  cast=art?payArt(a,art):spend(a,k);
+  if(!cast)art=0;
  }
- if(cast){
+ if(art){
+  magic=art->kind==1;
+  base=artBase(a,d,art,base);
+  drain=max(drain,art->drain);
+  if(art->ops&NOCOUNTER)x->noCounter=1;
+  if(roll(art->crit))bonus+=50;
+  if(d->hp<pct(d->maxHP,30))bonus+=art->exec;
+ }else if(cast){
   magic=k->magic;
   int power=k->power,q=k->extra;
   if(magic)base=max(1,power+a->intel-d->intel/2);
@@ -317,7 +332,7 @@ void impact(Unit*d,int base,Unit*a,int magic){
   }
   base=infused(a,d,base);
  }
- if((!magic&&has(d,6)&&roll(12))||(has(d,19)&&2*d->hp<d->maxHP&&roll(15)))return;
+ if(!sure&&((!magic&&has(d,6)&&roll(12))||(has(d,19)&&2*d->hp<d->maxHP&&roll(15))))return;
  bonus+=rankBonus(a);
  if(has(a,2)&&!magic)drain=max(drain,12);
  if(has(a,3)&&roll(10))bonus+=50;
@@ -329,14 +344,17 @@ void impact(Unit*d,int base,Unit*a,int magic){
  if(has(a,16)&&!x->follow&&a->move<15){x->follow=1;a->move++;}
  if(has(d,17)&&(((int(*)(Unit*))0x80037a54)(a)&63))bonus-=20;
  earn(a,cast?5:2);
+ if(!sure)charge(a,10);
+ charge(d,6+min(30,50*min(base,d->hp)/max(1,d->maxHP)));
  bonus+=aura(a,d,magic)+x->atk-x->down+y->vulnerable-y->shield-(magic?y->ward:0);
  if(enemy==143||(enemy==128&&!magic))bonus-=proc(d,guard);
  if(!bonus&&!cast&&!id&&!enemy&&!drain&&base<d->hp){apply(d,base);return;}
  int n=min(9999,max(1,pct(base,max(10,100+bonus))));
- if(cast){effect(a,d,k);splash(a,d,k,n);show(a,k);}
+ if(art){hex(a,d,art);artSplash(a,d,art,n);showArt(d,art,0);}
+ else if(cast){effect(a,d,k);splash(a,d,k,n);show(a,k);}
  n=revive(d,n);if(!n)return;
  int dealt=min(n,d->hp),kill=n>=d->hp&&!(d->flags&0x40);
- if(kill)defeat(a,d);
+ if(kill){defeat(a,d);if(!sure)charge(a,15);}
  if(drain)a->hp=min(a->maxHP,a->hp+pct(dealt,drain));
  if(kill&&(id==115||id==145))heal(a,proc(a,p),p->extra);
  if(enemy==130&&magic)a->hp=max(1,a->hp-pct(dealt,proc(d,guard)));
@@ -351,7 +369,8 @@ int counter(Unit*a,int y,int ax,int ay){
 void reach(int x,int y,int range,int flags){
  Unit*u=*(Unit**)0x800a6b84;
  if(ok(u)){
-  Skill*k=menu->pending==u?get(u,1):0;
+  Art*art=menu->pending==u?menu->art:0;
+  Skill*k=menu->pending==u&&!art?get(u,1):0;
   if(role(u)==131){range+=get(u,0)->power;show(u,get(u,0));}
   if(k&&u->mp>=price(u,k)){
    if(k->magic)range=max(range,3);
@@ -359,9 +378,11 @@ void reach(int x,int y,int range,int flags){
    case 116:case 121:case 127:case 131:case 132:range=max(range,k->extra);break;
   }
    }
-  if(k||role(u)==131)range=min(12,range);
+  if(art&&artReady(u,art))range=max(range,art->range);
+  if(k||art||role(u)==131)range=min(12,range);
  }
  ((void(*)(int,int,int,int))0x800c976c)(x,y,range,flags);
 }
 #include "menu.h"
 #include "ai.h"
+

@@ -106,7 +106,7 @@ static class Disc
         BitConverter.TryWriteBytes(b.AsSpan(TextCheck),0x322300ffu);
         return TextCheck/Sector;
     }
-    public static string Export(string dir,string dest,Dictionary<int,int> edits,Dictionary<int,Field> fields,Mod? mod=null,Addition[]? pack=null,bool all=false,bool expanded=false,Skill[]? skills=null){
+    public static string Export(string dir,string dest,Dictionary<int,int> edits,Dictionary<int,Field> fields,Mod? mod=null,Addition[]? pack=null,bool all=false,bool expanded=false,Skill[]? skills=null,Art[]? arts=null){
         string folder=Path.Combine(dest,"BGE-Mod-"+DateTime.Now.ToString("yyyyMMdd-HHmmss-fff"));
         Directory.CreateDirectory(folder);
         foreach(int d in new[]{1,2}){
@@ -130,7 +130,7 @@ static class Disc
             while((n=src.Read(b))>0){hash.AppendData(b,0,n);output.Write(b,0,n);}
             if(Convert.ToHexString(hash.GetHashAndReset())!=Hashes[d-1])
                 throw new InvalidDataException($"Disc {d} khác bản VH gốc. Bỏ qua thư mục xuất chưa hoàn tất.");
-            if(expanded)Battle32.Install(output,skills);
+            if(expanded)Battle32.Install(output,skills,arts);
         }
         for(int d=1;d<=2;d++){
             string name=$"BGE-Mod-Disc{d}";

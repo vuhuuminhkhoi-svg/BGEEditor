@@ -3,10 +3,10 @@ using static Independent;
 
 // R3000 emitter for the expanded-memory edition. All addresses here are physical.
 static class Battle32 {
-    const int Ext=0x200000,Blob=0xa7000,Size=0x9c000;
+    const int Ext=0x200000,Blob=0xa7000,Size=0xb0000;
     const int Boot=0xa6800, Frames=Ext+0x8000, Motion=Ext+0x1000;
     const int NewSectors=303+Size/2048;
-    public const int OffsetFromEnd=800;
+    public const int OffsetFromEnd=1000;
     static uint Jump(int address)=>0x08000000u|(uint)(address>>2);
     sealed class Code(int address){
         readonly List<uint> body=[];
@@ -118,7 +118,7 @@ static class Battle32 {
         c.Emit(Jump(0x1e264),0x02c03821);c.Write(ext,Ext,0x200);
     }
     static void Word(byte[] bytes,int pos,uint value)=>BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(pos),value);
-    static byte[] Extension(Skill[]? skills){
+    static byte[] Extension(Skill[]? skills,Art[]? arts){
         byte[] ext=new byte[Size];
         for(int i=0;i<3;i++)Renderer(ext,i);
         Reactions(ext);
@@ -149,9 +149,9 @@ static class Battle32 {
         }
         if(skills!=null){
             var code=File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"skills.mips"));
-            if(code.Length is <128 or >0xc000)throw new InvalidDataException("skills.mips");
+            if(code.Length is <128 or >0x10000)throw new InvalidDataException("skills.mips");
             code.CopyTo(ext,0x90000);
-            Skill.Validate(skills);
+            Skill.Validate(skills);Art.Write(ext,0xa0000,arts??Art.Defaults());
             foreach(var s in skills){
                 int slot=(s.Id-112)*3+s.Kind;
                 int pos=0xe000+slot*12;
@@ -171,7 +171,7 @@ static class Battle32 {
         }
         return ext;
     }
-    public static void Install(FileStream file,Skill[]? skills){
+    public static void Install(FileStream file,Skill[]? skills,Art[]? arts=null){
         int lba=checked((int)(file.Length/2352))-OffsetFromEnd;
         byte[] sector=new byte[2352];
         void Read(int n){file.Position=(long)n*2352;file.ReadExactly(sector);}
@@ -183,7 +183,7 @@ static class Battle32 {
         // Guard dispatch by the motion pointer. Works on the original RAM size too.
         uint[] guard=[0x8e020010,0,0x00021402,0x34038020,0x14430003,0,Jump(Ext+0x500),0,Jump(0x1e264),0x02c03821];
         Buffer.BlockCopy(guard,0,exe,0x154f0-0xf800,guard.Length*4);
-        Start(exe,skills!=null);Extension(skills).CopyTo(exe,Blob-0xf800);
+        Start(exe,skills!=null);Extension(skills,arts).CopyTo(exe,Blob-0xf800);
         if(skills!=null){
             // On 2 MB each trampoline simply resumes the original subroutine.
             void Redirect(int target,int original,int stub){

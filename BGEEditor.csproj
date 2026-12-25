@@ -9,4 +9,4 @@
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
   </PropertyGroup>
   <ItemGroup><None Update="RiseOfDarkness.txt" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
-<ItemGroup><None Update="Rise.png" CopyToOutputDirectory="PreserveNewest" /></ItemGroup><ItemGroup><None Update="Windup.png;Strike.png;StepA.png;StepB.png;Recoil.png;Fall.png;Down.png" CopyToOutputDirectory="PreserveNewest" /></ItemGroup><ItemGroup><None Update="Demo.rise.json;Dragon-DEF.json;Rise-*.json;Skills.txt;skills.mips" CopyToOutputDirectory="PreserveNewest" /></ItemGroup></Project>
+<ItemGroup><None Update="Rise.png" CopyToOutputDirectory="PreserveNewest" /></ItemGroup><ItemGroup><None Update="Windup.png;Strike.png;StepA.png;StepB.png;Recoil.png;Fall.png;Down.png" CopyToOutputDirectory="PreserveNewest" /></ItemGroup><ItemGroup><None Update="Demo.rise.json;Dragon-DEF.json;Rise-*.json;Skills.txt;Arts.txt;skills.mips" CopyToOutputDirectory="PreserveNewest" /></ItemGroup></Project>

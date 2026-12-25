@@ -1,7 +1,7 @@
 partial class Editor {
     void SkillEditor(bool smoke=false){
-        Skill[] defs=Skill.Defaults(),rows=defs.ToArray();
-        using Form win=new(){Text="Skill Editor 1.1  •  Rise of Darkness",Font=Font,BackColor=BackColor,ForeColor=ForeColor,
+        Skill[] defs=Skill.Defaults(),rows=defs.ToArray();Art[] arts=Art.Defaults();
+        using Form win=new(){Text="Skill Editor 1.2  •  Rise of Darkness",Font=Font,BackColor=BackColor,ForeColor=ForeColor,
             ClientSize=new(976,638),AutoScroll=true,StartPosition=FormStartPosition.CenterParent,AutoScaleMode=AutoScaleMode.Dpi,AutoScaleDimensions=new(96,96)};
         T Add<T>(T c,int x,int y,int w,int h) where T:Control{c.SetBounds(x,y,w,h);win.Controls.Add(c);return c;}
         Label L(string s,int x,int y,int w=125,int h=26)=>Add(new Label{Text=s},x,y,w,h);
@@ -26,7 +26,8 @@ partial class Editor {
         var help=L("",390,408,565,63);
         L("RAM 8 MB • AI dùng skill. Tấn công → chọn skill → ↑ ↓ chọn mục tiêu hỗ trợ. Xem vùng tác dụng trước khi xác nhận. Nội tại tự kích hoạt.",390,481,558,82);
         var restore=Btn("Đặt lại skill",18,579,155);var open=Btn("Mở JSON",185,579,178);
-        var save=Btn("Lưu bộ 80 skill",390,579,185);var export=Btn("Xuất 34 class + 80 skill  •  BIN/CUE",590,579,360);
+        var save=Btn("Lưu bộ 80 skill",375,579,145);var special=Btn("Unique / Ultimate…",530,579,165);var export=Btn("Xuất hai đĩa  •  BIN/CUE",705,579,245);
+        special.Click+=(_,_)=>arts=ArtEditor(arts);
         export.BackColor=Color.Teal;export.ForeColor=Color.White;export.FlatStyle=FlatStyle.Flat;
         using var timer=new System.Windows.Forms.Timer{Interval=135};
         Bitmap[] frames=[];int frame=0,index=-1;bool loading=false,writing=false;
@@ -96,10 +97,10 @@ partial class Editor {
             if(dlg.ShowDialog(win)!=DialogResult.OK)return;
             writing=true;win.Enabled=false;
             try{
-                string json=Skill.Json(rows),dest=dlg.SelectedPath;
-                string folder=await Task.Run(()=>Disc.Export(dir,dest,[],[],all:true,expanded:true,skills:rows));
+                string json=Skill.Json(rows),artJson=Art.Json(arts),dest=dlg.SelectedPath;
+                string folder=await Task.Run(()=>Disc.Export(dir,dest,[],[],all:true,expanded:true,skills:rows,arts:arts));
                 MasteryCard.NewFile(Path.Combine(folder,MasteryCard.Name),MasteryCard.Create());
-                File.WriteAllText(Path.Combine(folder,"Rise-80.skills.json"),json);
+                File.WriteAllText(Path.Combine(folder,"Rise-80.skills.json"),json);File.WriteAllText(Path.Combine(folder,"Rise-Arts.json"),artJson);
                 saved=rows.ToArray();MessageBox.Show(win,"Đã xuất hai đĩa, cấu hình và thẻ Rise-Mastery.mcd cho khe 2 tại "+folder);
             }catch(Exception ex){MessageBox.Show(win,ex.Message);}
             finally{win.Enabled=true;writing=false;}

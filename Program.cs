@@ -168,11 +168,11 @@ partial class Editor:Form
             if(args.Length==2&&args[0]=="--skills"){
                 ApplicationConfiguration.Initialize();using var app=new Editor(Disc.DefaultDir);app.SkillEditor(true);
                 var skills=Skill.Defaults();var json=Skill.Json(skills);
-                Console.WriteLine("UI + JSON 80 OK");
+                Console.WriteLine("UI + JSON 80 OK");var arts=app.ArtEditor(Art.Defaults(),true);
                 if(args[1]=="quick")return 0;
-                var resultPath=Disc.Export(Disc.DefaultDir,args[1],[],[],all:true,expanded:true,skills:skills);
+                var resultPath=Disc.Export(Disc.DefaultDir,args[1],[],[],all:true,expanded:true,skills:skills,arts:arts);
                 MasteryCard.NewFile(Path.Combine(resultPath,MasteryCard.Name),MasteryCard.Create());
-                File.WriteAllText(Path.Combine(resultPath,"Rise-80.skills.json"),json);Console.WriteLine(resultPath);return 0;
+                File.WriteAllText(Path.Combine(resultPath,"Rise-80.skills.json"),json);File.WriteAllText(Path.Combine(resultPath,"Rise-Arts.json"),Art.Json(arts));Console.WriteLine(resultPath);return 0;
             }
             if(args.Length==2&&args[0]=="--32-test"){Console.WriteLine(Disc.Export(Disc.DefaultDir,args[1],[],[],all:true,expanded:true));return 0;}
             if(args.Length==2&&args[0]=="--all-test"){NewTests.Check(args[1],true);return 0;}

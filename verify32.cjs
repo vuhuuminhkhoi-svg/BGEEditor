@@ -14,7 +14,7 @@ for(const size of [2,8]){
  exe.copy(mem,0x10000,2048);
  function run(pc,end,observe){
  let hi=0,lo=0,delayed,next=pc+4;
- for(let count=0;pc!==end&&count<950000;count++){
+ for(let count=0;pc!==end&&count<3000000;count++){
   if(observe)observe(pc);
   const v=mem.readUInt32LE(pc),op=v>>>26,s=r[v>>>21&31],t=v>>>16&31,d=v>>>11&31,imm=v<<16>>16,a=(s+imm)&mask;
   const u=r[t];let jump=next+4;

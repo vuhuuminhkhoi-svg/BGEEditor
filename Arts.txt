@@ -1,0 +1,114 @@
+0|Royal Vow|P150 white r2 def10 d2
+1|Queen's Grace|S r3 t2 heal25 cure ward15 d2
+2|White Wolf Fang|P155 water r2 crit20
+3|Rune Cascade|M165 water r3 t1
+4|Imperial Edict|P150 black r2 weak20 d2
+5|Jester's Gambit|P145 fire r2 crit35
+6|Black Knight's Oath|P160 black r2 drain20
+7|Chaos Whisper|M170 black r3 burn20
+8|Wind Arrow|P135 green r4 blind15 d2
+9|Clockwork Lance|P150 r2 pierce40
+10|Mountain Cleaver|P160 r1 vuln20 d2
+11|Traitor's Edge|P155 black r1 exec25
+12|Reckless Charge|P165 r2 crit15
+13|Shield of Almekia|S r2 t1 def25 ward10 d2
+14|Swallow Reversal|P140 r1 crit30 nocounter
+15|Hymn of Dawn|S r3 t1 heal30 mana8
+16|Vixen's Lure|C r3 weak20 blind20 d2
+17|Silent Iai|P150 r1 crit25
+18|Petal Charm|C r3 t1 weak15 d2
+19|Skylance Dive|P150 white r3
+20|Severe Sermon|M160 white r3 weak15 d2
+21|Lion's Courage|P145 r1 atk10 d2
+22|Shield Bash|P135 r1 stun30 d1
+23|Quiet Prayer|S r3 heal35 cure
+24|Swift Thrust|P140 r2 nocounter
+25|Blessed Armor|S r3 def30 ward20 d3
+26|Iron Meditation|P145 white r1 def15 d2
+27|Tiger Palm|P150 r1 stun20 d1
+28|Pathfinder Shot|P130 r4 vuln15 d2
+29|Shogun's Resolve|P160 r1 exec20
+30|Line Breaker|P145 r2 l2
+31|Stubborn Strike|P155 r1 drain15
+32|Guardian's Cut|P140 r1 def15 d2
+33|Boulder Toss|P145 r3
+34|Mirage Kiss|C r3 blind30 d2
+35|Loyal Blade|P145 r1 ward20 d2
+36|Youthful Spirit|P140 r1 atk12 d2
+37|Watchman's Lance|P140 r2 weak15 d2
+38|Butterfly Waltz|S r3 t1 agi15 step1 d2
+39|Blood Axe|P165 r1 drain15
+40|Star Reading|M160 r3 blind15 d2
+41|Ancient Curse|C r3 weak20 vuln20 d2
+42|Grapple Slam|P145 r1 stun25 d1
+43|Sun's Mercy|S r3 t1 heal30 atk10 d2
+44|Prism Bolt|M165 r3 burn15
+45|Flash Cut|P150 r1 agi15 d2
+46|Humble Offering|S r3 heal30 mana5
+47|Song of Rest|S r3 t1 heal25 cure
+48|Rose Lance|P145 r2 crit20
+49|Gentle Light|S r3 heal40
+50|Wandering Psalm|S r3 t1 ward25 d2
+51|Heavy Rampart|P150 r1 def20 d2
+52|Twin Arrows|P145 r4 crit15
+53|Wild Katana|P155 r1 crit20
+54|Skull Crusher|P165 r1 vuln15 d2
+55|Village Prayer|S r2 t1 heal25 def10 d2
+56|Snow Bell|S r3 heal30 ward20 d2
+57|Grave Moss|M160 green r3 poison40 d2
+58|High Mass|M165 white r3 heal10
+59|Savage Roar|C r2 t1 weak20 d2
+60|Rising Knee|P145 r1 nocounter
+61|Fair Judgment|M155 white r3 vuln15 d2
+62|Penitent Hammer|M150 white r2 stun20 d1
+63|Oak Ward|S r3 def25 heal15 d2
+64|Lucky Charm|S r3 agi20 heal15 d2
+65|Shadow Stitch|P140 black r2 stun25 d1
+66|Root Snare|C r3 stun45 d1
+67|Rune Overload|M175 r3 crit15
+68|Brave Swing|P145 r1 heal8
+69|Ember Spark|M150 fire r3
+70|Steady Guard|P140 r1 def12 d2
+71|Bear Hug|P150 r1 weak15 d2
+72|Hunter's Mark|C r4 vuln30 d3
+73|Flame Whip|M155 fire r3 weak10 d2
+74|Healing Rain|S r3 t1 heal30
+75|Bright Ribbon|S r3 t1 agi12 ward15 d2
+76|Piercing Gale|P140 green r2 pierce30
+77|Double Edge|P160 r1 crit10
+78|Chakra Release|S r1 t1 heal25 atk12 d2
+79|Velvet Hex|C r3 t1 vuln20 d2
+80|Skipping Stone|P125 r4 stun20 d1
+81|Candle Dance|M155 fire r3 blind15 d2
+82|Lava Seed|M160 fire r3 vuln15 d2
+83|Smoke Screen|C r3 t1 blind25 d2
+84|Feather Shot|P135 r4 agi12 d2
+85|Tidal Lance|M160 water r3 l3
+86|Devoted Heart|S r3 heal35 mana8
+87|Stern Doctrine|M160 white r3 weak20 d2
+88|Fairy Whisper|S r3 mana20
+89|Amazon Drive|P150 r2 atk10 d2
+90|Heartseeker|P145 r4 exec20
+91|Honest Blow|P150 r1 vuln10 d2
+92|Red Rosary|M155 fire r3 heal8
+93|Ambush|P150 r2 exec20 nocounter
+94|Champion's Fist|P160 r1 weak15 d2
+95|Sword of Youth|P145 r1 agi12 d2
+96|Saintly Veil|S r3 t1 ward30 heal10 d2
+97|Ice Mirror|M155 water r3 ward15 d2
+98|Black Banner|P155 black r1 atk12 d2
+99|Vanishing Blade|P145 r2 nocounter crit15
+100|Brawler's Pride|P155 r1 heal8
+101|Mana Siphon|M150 r3 burn25
+102|Tiny Miracle|S r4 heal25 agi10 d2
+103|Moonlit Prayer|S r3 heal30 ward15 d2
+104|Golden Dawn Cut|P155 white r1 crit15
+105|Crescent Spear|P145 r2 crit15 weak10 d2
+106|Temple Strike|P145 white r1 heal10
+107|Dream Prophecy|M155 r3 stun20 d1
+108|Swamp Miasma|C r3 t1 poison50 weak10 d2
+109|Clarence Charge|P145 r2 stun15 d1
+110|Mad Bull Rush|P165 r2
+111|Trapper's Net|C r3 stun35 weak15 d1
+112|Death's Whisper|P145 black r5 exec25
+113|Fallen Honor|P160 black r1 vuln20 d2

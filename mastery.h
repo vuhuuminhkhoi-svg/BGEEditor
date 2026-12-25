@@ -1,6 +1,6 @@
 // 114 profiles of 60 nine-bit XP totals plus two five-bit passive IDs.
-#define profiles ((B*)0x80209000)
-#define cardBuffer ((B*)0x802b0000)
+#define profiles ((B*)0x8020b000)
+#define cardBuffer ((B*)0x802f0000)
 #define openFile ((int(*)(const char*,int))0x8006ae9c)
 #define readFile ((int(*)(int,B*,int))0x8006aebc)
 #define writeFile ((int(*)(int,B*,int))0x8004dc5c)
@@ -97,6 +97,7 @@ void retaliation(Unit*a,Unit*d,int attack){
 }
 // Preserve native prices and availability. Apply a rebate once per cast.
 int nativeCast(Unit*a,Unit*d,int flags,int cost){
+ if(ok(a))charge(a,10);
  if(ok(a)&&knight(a)){
   earn(a,3);
   if(has(a,22)&&cost>0)a->mp=min(a->maxMP,a->mp+pct(cost,15));
