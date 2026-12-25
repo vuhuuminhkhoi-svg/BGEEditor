@@ -1,0 +1,48 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rise of Darkness · 34 class</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101820;color:#f6efd9;font:16px system-ui}main{max-width:1060px;padding:24px;margin:auto}header,.bar,nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #414f56;padding-bottom:16px;color:#e0bd79;letter-spacing:2px;font-size:13px}h1{font:36px Georgia;margin:0}p{color:#acbec7;line-height:1.6}.grid{display:grid;grid-template-columns:280px 1fr;gap:28px;margin-top:24px}aside{height:74vh;overflow:auto;scrollbar-color:#68787c transparent}button{background:#24323d;color:inherit;border:1px solid #40515d;padding:10px 14px;cursor:pointer;border-radius:6px;font:inherit}button:hover{border-color:#e0bd79}button.on{background:#e0bd79;color:#101820}aside button{display:flex;align-items:center;width:100%;gap:10px;margin-bottom:4px;text-align:left;padding:5px 8px;font-size:14px}canvas{image-rendering:pixelated}#stage{width:100%;background:radial-gradient(ellipse at 50% 75%,#354960,#141d28 72%);margin:14px 0;border-radius:10px}nav{margin-top:18px}.bar{justify-content:center}#status{font-size:14px;color:#bad1d7}#strip button{padding:5px;background:#17212c}#strip .on{border-color:#ffc876;box-shadow:0 0 0 1px #ffc876}#strip{margin:16px 0} @media(max-width:740px){.grid{display:flex;flex-direction:column-reverse}aside{height:32vh}main{padding:12px}button{font-size:14px}h1{font-size:28px}}
+</style>
+<main><header><strong>BRIGANDINE GE　/　RISE OF DARKNESS</strong><span>112 – 145　·　32 × 32 PX</span></header>
+<div class="grid"><aside id="units"></aside><section><h1 id="name"></h1><nav id="actions"></nav>
+<canvas id="stage" width="76" height="42"></canvas><div class="bar"><button id="prev">‹</button><button id="pause">Tạm dừng</button><button id="next">›</button><span id="status"></span></div>
+<div id="strip" class="bar"></div><p>Hình và bảng màu được đọc từ bản BIN đã xuất. Chọn một tư thế để dừng và xem riêng. Tốc độ và vị trí trên sân chỉ để minh họa.</p></section></div></main>
+<script>
+const roster=/*ROSTER*/, $=s=>document.getElementById(s);
+let id=0,action=1,idx=0,playing=true,handle;
+function sprite(raw,scale=1){
+ const data=atob(raw), canvas=document.createElement("canvas");canvas.width=canvas.height=32;canvas.style.width=32*scale+"px";
+ const ctx=canvas.getContext("2d"),image=ctx.createImageData(32,32);
+ for(let j=0;j<1024;j++){
+  const key=(data.charCodeAt(32+(j>>1))>>(4*(j%2)))&15;if(!key)continue;
+  const col=data.charCodeAt(2*key)+data.charCodeAt(2*key+1)*256;
+  for(let k=0;k<3;k++)image.data[4*j+k]=(col>>(k*5)&31)*255/31;
+  image.data[4*j+3]=255;
+ }
+ ctx.putImageData(image,0,0);return canvas
+}
+function button(parent,label,fn){let b=document.createElement("button");b.textContent=label;b.onclick=fn;$(parent).append(b);return b}
+function mark(parent,n){Array.from($(parent).children).forEach((b,i)=>b.classList.toggle("on",i===n))}
+roster.forEach((c,i)=>{c.sprites=c.frames.map(s=>sprite(s));button("units",(112+i)+"  "+c.name,()=>{id=i;action=Math.min(action,c.actions.length-1);reset()}).prepend(sprite(c.frames[0]))});
+function actions(){
+ $("actions").replaceChildren();
+ ["Đứng","Di chuyển","Tấn công","Trúng đòn","Tử trận",...roster[id].skills].forEach((s,i)=>button("actions",s,()=>{action=i;reset()}));
+}
+function reset(){actions();
+ $("name").textContent=(112+id)+" · "+roster[id].name;mark("units",id);mark("actions",action);
+ $("strip").replaceChildren();roster[id].frames.forEach((s,i)=>{
+ const b=button("strip","",()=>{playing=false;render(i)});b.title=["Đứng","Lấy đà","Ra đòn","Bước 1","Bước 2","Trúng đòn","Ngã","Nằm xuống"][i]||"Skill";b.append(sprite(s,1.55))
+ });idx=0;playing=true;render()
+}
+function render(fixed){
+ clearTimeout(handle);const c=roster[id],seq=c.actions[action], [f,t,dx,dy]=seq[idx];
+ const ctx=$("stage").getContext("2d");ctx.clearRect(0,0,76,42);
+ const current=fixed??f;ctx.fillStyle="#778999";ctx.fillRect(0,37,76,0.3);
+ ctx.drawImage(c.sprites[current],22+(fixed!=null?0:dx+(action===1?12-8*idx:0)),5+(fixed!=null?0:dy));
+ mark("strip",current);$("status").textContent="Tư thế "+(current+1)+" / "+c.frames.length;$("pause").textContent=playing?"Tạm dừng":"Phát";
+ if(playing)handle=setTimeout(()=>{idx=(idx+1)%seq.length;render()},t*30);
+}
+$("pause").onclick=()=>{playing=!playing;render()};
+function shift(n){playing=false;let count=roster[id].actions[action].length;idx=(idx+n+count)%count;render()}
+$("prev").onclick=()=>shift(-1);$("next").onclick=()=>shift(1);reset();
+</script></html>

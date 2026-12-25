@@ -55,3 +55,13 @@ CodeCoverage/
 *.VisualState.xml
 TestResult.xml
 nunit-*.xml
+
+# Disc images, mod exports and local packages
+*.bin
+*.cue
+*.pbp
+*.iso
+*.chd
+*.zip
+BGE-Mod-*/
+Preview.html

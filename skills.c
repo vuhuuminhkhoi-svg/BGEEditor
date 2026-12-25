@@ -1,0 +1,299 @@
+// PS-X, little-endian R3000. No heap or global initializers.
+typedef unsigned char B;
+typedef unsigned short H;
+typedef unsigned int W;
+typedef struct {
+ W flags; H status,oldStatus; B skip[24];
+ signed char x,y; B skip2[3],side,index,leader,other,id;
+ H hp,mp; B timer[9],pad; H oldHP,oldMP,maxHP,maxMP;
+ B str,intel,agi,level,rest[5],move,flight,def,tail[20];
+} Unit;
+_Static_assert(sizeof(Unit)==96 && __builtin_offsetof(Unit,id)==41 && __builtin_offsetof(Unit,move)==73,"unit");
+typedef struct { H power,extra,mp; B turns,fx,on,magic; H pad; } Skill;
+typedef struct {
+ B used,valid; signed char x,y;
+ B buff,atk,shield,ward,agi,step,weak,down,vulnerable,blind,venom,follow,poison,stun,noCounter;
+} State;
+#define units ((Unit*)0x800afc58)
+#define states ((State*)0x80205000)
+#define settings ((Skill*)0x8020e000)
+#define seed (*(W*)0x80205ff0)
+#define apply ((void (*)(Unit*,int))0x80037a94)
+#define each(u) for(Unit *u=units;u<units+42;u++)
+static int ok(Unit*u){W n=(W)u-(W)units;return n<42*96 && n%96==0;}
+static State* st(Unit*u){return states+(u-units);}
+static int live(Unit*u){return (u->flags&1)&&u->hp && u->hp<=32767;}
+static int monster(Unit*u){return (u->id>=44&&u->id<112)||u->id>=128;}
+static int absval(int n){return n<0?-n:n;}
+static int max(int a,int b){return a>b?a:b;}
+static int min(int a,int b){return a<b?a:b;}
+static int dist(Unit*a,Unit*b){
+ int x=absval(a->x-b->x),y=absval(a->y-b->y)-x/2;
+ if(y>0&&(x&1)&&((a->x&1)?a->y<b->y:b->y<a->y))y--;
+ return x+max(0,y);
+}
+static int moved(Unit*u){
+ State*s=st(u);Unit last;
+ if(!s->valid)return 0;
+ last.x=s->x;last.y=s->y;return dist(u,&last);
+}
+static Skill* get(Unit*u,int n){
+ if((unsigned)(u->id-112)>=34)return 0;
+ Skill*k=settings+(u->id-112)*3+n;
+ return k->on?k:0;
+}
+static int role(Unit*u){return get(u,0)?u->id:0;}
+static int pct(int v,int p){return v*p/100;}
+static void heal(Unit*u,int h,int m){
+ if(h)u->hp=min(u->maxHP,u->hp+pct(u->maxHP,h));
+ if(m)u->mp=min(u->maxMP,u->mp+pct(u->maxMP,m));
+}
+static volatile B* anim(Unit*u){return (volatile B*)(0x80206000+((W)u&8191));}
+static void show(Unit*u,Skill*k){
+ if(k){volatile B*f=anim(u);if(f[1]&&f[2]!=k->fx)f[3]=f[2]+1;
+  f[2]=k->fx;f[1]=18;}
+}
+static int proc(Unit*u,Skill*k){show(u,k);return k->power;}
+static int roll(int chance){
+ seed=seed*1664525u+1013904223u;
+ return (seed>>16)%100<(unsigned)chance;
+}
+static int spend(Unit*u,Skill*k){
+ if(!k)return 0;
+ int cost=k->mp;
+ if(role(u)==140)cost-=pct(cost,get(u,0)->power);
+ if(u->mp<cost)return 0;
+ u->mp-=cost;show(u,k);return 1;
+}
+void reset(Unit*u){
+ if(!ok(u))return;
+ State*s=st(u);
+ for(int j=0;j<sizeof(State);j++)((B*)s)[j]=0;
+ anim(u)[1]=anim(u)[3]=0;
+}
+static void step(Unit*u,int add){
+ int v=min(add,15-min(u->move,15));u->move+=v;st(u)->step+=v;
+}
+static void expire(Unit*u){
+ State*s=st(u);
+ u->move-=min(u->move,s->step);s->step=0;
+ u->agi-=min(u->agi,s->agi);s->agi=0;
+ s->atk=s->shield=s->ward=s->buff=0;
+}
+static void debuff(Unit*u,int turns,int atk,int def,int blind){
+ State*s=st(u);
+ s->weak=turns;s->down=atk;s->vulnerable=def;s->blind=blind;
+}
+static int eligible(Unit*u,Unit*v){
+ int id=u->id,d=dist(u,v);
+ if(!live(v))return 0;
+ if(id==130||id==135||id==145)return v->side!=u->side && d<=3;
+ if(v->side!=u->side)return 0;
+ if(id>=123&&id<=125)return monster(v)&&d<=(id==124?2:3);
+ return d<=2;
+}
+static void support(Unit*u){
+ Skill*k=get(u,2);if(!k)return;
+ Unit*best=0;
+ each(v)if(eligible(u,v)&&(!best||dist(u,v)<dist(u,best)))best=v;
+ if(!best||!spend(u,k))return;
+ int p=k->power,q=k->extra,t=k->turns;
+ each(v)if(eligible(u,v)){
+  State*s=st(v);
+  if(u->side!=v->side){
+   if(v!=best)continue;
+   debuff(v,t,u->id==145?0:p,u->id==130?0:p,0);
+   if(u->id==130){expire(u);st(u)->atk=q;st(u)->buff=t;}
+   continue;
+  }
+  if(u->id==123&&v!=best)continue;
+  expire(v);s->buff=t;
+  switch(u->id){
+   case 120:heal(v,p,0);s->shield=q;break;
+   case 123:case 124:s->atk=p;s->shield=q;break;
+   case 125:s->atk=s->shield=p;step(v,q);break;
+   case 134:case 140:s->ward=p;break;
+   case 139:heal(v,p,0);s->atk=q;break;
+   case 142:s->agi=min(255-v->agi,pct(v->agi,p));v->agi+=s->agi;step(v,q);break;
+   case 143:s->shield=p;break;
+  }
+  if(u->id==120||u->id==134){v->status&=~16;if(s->stun)v->status&=~1;s->venom=s->stun=s->poison=0;}
+ }
+}
+void tick(Unit*u){
+ if(!ok(u)||!live(u))return;
+ State*s=st(u);
+ if(s->buff&&!--s->buff)expire(u);
+ if(s->weak&&!--s->weak)debuff(u,0,0,0,0);
+ if(s->follow){u->move-=min(u->move,s->follow);s->follow=0;}
+ if(s->stun&&!--s->stun)u->status&=~1;
+ if(s->poison&&!--s->poison){u->status&=~16;s->venom=0;}
+ if(s->venom&&(u->status&16)){u->hp=max(1,u->hp-u->maxHP/10);s->venom--;}
+ Skill*k=get(u,0);
+ switch(role(u)){
+  case 124:case 125:case 134:
+   each(v)if(live(v)&&v->side==u->side&&(u->id==134?dist(u,v)<=k->extra:monster(v)&&v->leader==u->leader)){
+    heal(v,u->id==125?k->extra:k->power,0);show(u,k);
+   }break;
+  case 138:if(moved(u))break;
+  case 141:heal(u,proc(u,k),0);break;
+  case 142:heal(u,0,proc(u,k));break;
+ }
+ s->x=u->x;s->y=u->y;s->valid=1;
+ support(u);
+}
+int aim(Unit*a,Unit*d,int score,int elem){
+ int n=((int (*)(Unit*,Unit*,int,int))0x800377cc)(a,d,score,elem);
+ if(!ok(a)||!ok(d))return n;
+ Skill*k=get(a,0);
+ switch(role(a)){
+  case 114:case 131:n+=k->extra;show(a,k);break;
+  case 121:if(!moved(a))n+=proc(a,k);break;
+ }
+ if(role(d)==144)n-=proc(d,get(d,0));
+ return n-st(a)->blind;
+}
+static int aura(Unit*a,Unit*d,int magic){
+ int atk=0,def=0,fear=0;
+ each(v)if(live(v)){
+  Skill*k=get(v,0);if(!k)continue;
+  if(v->side==a->side){
+   if((v->id==132&&dist(a,v)<=k->extra)||((v->id==123||v->id==125)&&monster(a)&&a->leader==v->leader))
+    atk=max(atk,proc(v,k));
+  }else if(v->side==d->side){
+   if(((v->id==112||(magic&&v->id==120))&&dist(d,v)<=k->extra)||(v->id==125&&monster(d)&&v->leader==d->leader))
+    def=max(def,proc(v,k));
+   if(v->id==135&&dist(a,v)<=k->extra)fear=max(fear,proc(v,k));
+  }
+ }
+ return atk-def-fear;
+}
+static void status(Unit*d,int mask,int duration,int chance){
+ if(!(d->flags&0x40)&&roll(d->id==109?chance/2:chance)){
+  State*s=st(d);
+  if(mask==1){if(!(d->status&1)||s->stun)s->stun=duration+1;}
+  else if(!(d->status&16)||s->poison)s->poison=duration+1;
+  d->status|=mask;
+ }
+}
+static void effect(Unit*a,Unit*d,Skill*k){
+ int q=k->extra,t=k->turns;
+ switch(a->id){
+ case 112:case 124:case 129:status(d,1,t,q);break;
+ case 115:debuff(d,t,0,q,0);break;
+ case 119:case 126:case 128:case 133:case 137:
+  status(d,16,t,q);if(a->id==137&&(d->status&16))st(d)->venom=t;break;
+ case 144:if(roll(q))debuff(d,t,0,0,25);break;
+ }
+}
+static int revive(Unit*d,int damage){
+ if(damage>=d->hp&&role(d)==139&&!st(d)->used&&!(d->flags&0x40)){
+  st(d)->used=1;d->hp=max(1,pct(d->maxHP,proc(d,get(d,0))));return 0;
+ }
+ return damage;
+}
+static void splash(Unit*a,Unit*d,Skill*k,int damage){
+ int limit=42,r=0,line=0;Unit*center=d;
+ switch(a->id){
+ case 114:r=k->extra;center=a;break;
+ case 129:r=1;center=a;break;
+ case 120:case 125:case 139:case 142:case 145:r=k->extra;break;
+ case 124:case 131:r=1;break;
+ case 121:case 132:r=k->extra;center=a;line=1;break;
+ case 141:r=2;center=a;limit=k->extra-1;break;
+ default:return;
+ }
+ each(v)if(limit>0&&v!=d&&live(v)&&a->side!=v->side&&dist(v,center)<=r){
+  if(line&&dist(a,d)+dist(d,v)!=dist(a,v))continue;
+  effect(a,v,k);limit--;
+  int n=revive(v,damage);
+  if(n)apply(v,n);
+ }
+}
+static int elemental(Unit*d,int n,int element){
+ return ((int(*)(Unit*,int,int))0x80037830)(d,n,element);
+}
+static int infused(Unit*a,Unit*d,int n){
+ switch(a->id){
+ case 112:case 120:case 122:case 127:case 134:return elemental(d,n,3);
+ case 113:case 130:case 135:case 144:case 145:return elemental(d,n,24);
+ case 123:case 139:return elemental(d,n,192);
+ case 125:return elemental(d,n,0x410);
+ case 136:return elemental(d,n,0x88);
+ case 142:return elemental(d,n,0x3000);
+ case 143:return elemental(d,n,0x2001);
+ case 140:{
+  int best=0;
+  for(int e=3;e<=0x3000;e*=8)best=max(best,elemental(d,n,e));
+  return best;
+ }
+ default:return n;
+ }
+}
+void impact(Unit*d,int base,Unit*a,int magic){
+ if(ok(a))st(a)->noCounter=0;
+ if(!ok(a)||!ok(d)||a->side==d->side||base<=0||!live(a)||!live(d)){apply(d,base);return;}
+ Skill*p=get(a,0),*k=get(a,1),*guard=get(d,0);
+ int id=role(a),enemy=role(d),bonus=0,drain=0;
+ State*x=st(a),*y=st(d);
+ if(!magic&&enemy==117&&roll(guard->power)){show(d,guard);return;}
+ switch(id){
+ case 113:if(!magic)drain=proc(a,p);break;
+ case 114:case 121:case 144:
+  if((id!=121||!moved(a))&&roll(id==114?p->power:p->extra)){bonus=50;show(a,p);}break;
+ case 116:if(!d->flight)bonus=proc(a,p);break;
+ case 118:if(d->hp<pct(d->maxHP,p->extra))bonus=proc(a,p);break;
+ case 119:if(a->maxHP)bonus=proc(a,p)*(100-a->hp*100/a->maxHP)/max(1,p->extra);break;
+ case 122:bonus=min(proc(a,p)*moved(a),p->extra);break;
+ case 126:if((d->status&0x77)||y->weak)bonus=proc(a,p);break;
+ case 127:if(!x->follow){x->follow=min(proc(a,p),15-min(a->move,15));a->move+=x->follow;}break;
+ case 129:if(a->hp<pct(a->maxHP,p->extra))bonus=proc(a,p);break;
+ case 133:if(!magic&&roll(p->power)){bonus=p->extra;show(a,p);}break;
+ case 136:if(d->status&17)bonus=proc(a,p);break;
+ }
+ int cast=spend(a,k);
+ if(cast){
+  magic=k->magic;
+  int power=k->power,q=k->extra;
+  if(magic)base=max(1,power+a->intel-d->intel/2);
+  else{
+   if(a->id==117||a->id==136)power*=q;
+   if(a->id==119||a->id==133)power*=2;
+   if(a->id==118){base+=pct(d->def,q);if(!magic)x->noCounter=1;}
+   if(a->id==113)a->hp=max(1,a->hp-pct(a->hp,q));
+   if(a->id==122&&(((int(*)(Unit*))0x80037a54)(d)&56))bonus+=q;
+   if(a->id==138)drain=q;
+   base=pct(base,power);
+  }
+  base=infused(a,d,base);
+ }
+ bonus+=aura(a,d,magic)+x->atk-x->down+y->vulnerable-y->shield-(magic?y->ward:0);
+ if(enemy==143||(enemy==128&&!magic))bonus-=proc(d,guard);
+ if(!bonus&&!cast&&!id&&!enemy){apply(d,base);return;}
+ int n=min(9999,max(1,pct(base,max(10,100+bonus))));
+ if(cast){effect(a,d,k);splash(a,d,k,n);show(a,k);}
+ n=revive(d,n);if(!n)return;
+ int dealt=min(n,d->hp),kill=n>=d->hp&&!(d->flags&0x40);
+ if(drain)a->hp=min(a->maxHP,a->hp+pct(dealt,drain));
+ if(kill&&(id==115||id==145))heal(a,proc(a,p),p->extra);
+ if(enemy==130&&magic)a->hp=max(1,a->hp-pct(dealt,proc(d,guard)));
+ if(enemy==137&&dist(a,d)==1)status(a,16,guard->turns,proc(d,guard));
+ apply(d,n);
+}
+// Called instead of the melee-distance check just before the counter branch.
+int counter(Unit*a,int y,int ax,int ay){
+ if(ok(a)&&st(a)->noCounter){st(a)->noCounter=0;return 2;}
+ return ((int(*)(int,int,int,int))0x800395cc)(*(volatile int*)0x80205ff4,y,ax,ay);
+}
+void reach(int x,int y,int range,int flags){
+ Unit*u=*(Unit**)0x800a6b84;
+ if(ok(u)){
+  Skill*k=get(u,1);
+  if(role(u)==131){range+=get(u,0)->power;show(u,get(u,0));}
+  if(k&&u->mp>=k->mp)switch(u->id){
+   case 116:case 121:case 127:case 131:case 132:range=max(range,k->extra);break;
+  }
+  if(k||role(u)==131)range=min(12,range);
+ }
+ ((void(*)(int,int,int,int))0x800c976c)(x,y,range,flags);
+}

@@ -1,0 +1,59 @@
+# Rune Knight
+Fighter > Cavalier=5 > Paladin > !Royal Knight
+Fighter > Cavalier=5 > Avenger=7 > !Dark Knight
+Fighter > Samurai > Shogun > !Daimyo
+Barbarian > Samurai > Shogun > !Daimyo
+Barbarian > Berserker > Brigand > !Griff Rider
+Ranger > Grappler > Champion > !Sword Master
+Ranger > Shadow > Shadow Master > !Assassin
+Priest > Monk > Guardian > !Lycanthrope
+Priest > Bishop > Cardinal > !Pipe
+Mage=8 > Drui=11 > Necromancer=12
+Mage=8 > Sorcerer=9 > Wizard=10
+Scout > Archer > Artemis > !Gunner
+Scout > Lancer > Valkyrie > !Pegasus Knight
+Enchantress > Sorceresses=29 > Witch=30
+Enchantress > Mystic > Sage
+Cleric > Lector > Saint
+Summoner > High Summoner > Arch Summoner
+# Triệu hồi theo sơ đồ
+Summoner > Komodo
+High Summoner > Minotaur
+Arch Summoner > Tiamat
+# Special Class
+Rogue
+Shooting Star
+Knight Master=106
+Killer Doll
+Dead Knight=108
+# Monster
+Ghoul > Vampire > Vampire Lord
+Ghoul > Vampire > Doppelganger
+Centaur > High Centaur > Champion Centaur
+Centaur > High Centaur > Centaur Warchief
+Lizard Man > Lizard Guard > *Lizard King
+Dragon > Red Dragon=76 > Bahamut
+Dragon > Red Dragon=76 > Salamander
+Dragon > Red Dragon=76 > Fanir=84
+Wyvern > Couatl > Twin Head Wyvern
+Merman > Triton > Poseidon
+Unicorn > Pegasus > Holy Pegasus
+Unicorn > Nightmare > Darkness
+Hell Hound=57 > Fenrir > Ceberus
+G Scorpion=80 > Dead Needle=81 > *King Scorpion
+Angel > Arch Angel=45 > Seraph > *Lucifer=52
+Demon=53 > Arch Demon=54 > Satan=59 > *Lilith
+Giant > Gigas=79 > *Loki
+Giant > Titan > *Thor
+Mandrake > Maneater > *Carnivore
+Roc > Phoenix > Queenbird
+Jinn > Djinni > Master Jinn
+Jinn > Shaitan > Master Jinn
+Jinn > Marid > Master Jinn
+Jinn > Dao > Master Jinn
+Jinn > Efreeti=98 > Master Jinn
+Hydra > Tiamat > *Orochi
+Pixie > Fairy > Dryst
+Clay Golem > Stone Golem > Bronze Golem > Talos
+Gryphon=49 > Holygriff=50 > Godgriff
+Gryphon=49 > Darkgriff > Devilgriff

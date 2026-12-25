@@ -1,0 +1,214 @@
+using System.Buffers.Binary;
+using static Independent;
+
+// R3000 emitter for the expanded-memory edition. All addresses here are physical.
+static class Battle32 {
+    const int Ext=0x200000,Blob=0xa7000,Size=0x90000;
+    const int Boot=0xa6800, Frames=Ext+0x8000, Motion=Ext+0x1000;
+    const int NewSectors=303+Size/2048;
+    public const int OffsetFromEnd=800;
+    static uint Jump(int address)=>0x08000000u|(uint)(address>>2);
+    sealed class Code(int address){
+        readonly List<uint> body=[];
+        readonly Dictionary<string,int> labels=[];
+        readonly List<(int,string)> refs=[];
+        public void Emit(params uint[] words)=>body.AddRange(words);
+        public void Label(string key)=>labels.Add(key,body.Count);
+        public void Branch(uint op,string dest,uint delay=0){refs.Add((body.Count,dest));Emit(op,delay);}
+        public void Set(int reg,uint value)=>Emit((uint)(0x3c000000|reg<<16)|(value>>16),
+            (uint)(0x34000000|reg<<21|reg<<16)|(value&65535));
+        public void Save(){Emit(0x27bdffe0);for(int r=8;r<=15;r++)Emit(0xafa00000u+(uint)(r<<16)+(uint)(r-8)*4);}
+        public void Restore(){for(int r=8;r<=15;r++)Emit(0x8fa00000u+(uint)(r<<16)+(uint)(r-8)*4);Emit(0x27bd0020);}
+        public void Write(byte[] target,int start,int max){
+            if(body.Count*4>max)throw new InvalidDataException($"Code size {address:X}");
+            foreach(var (i,key) in refs)body[i]|=unchecked((ushort)(labels[key]-i-1));
+            Buffer.BlockCopy(body.ToArray(),0,target,address-start,body.Count*4);
+        }
+    }
+    static readonly int[] Hooks=[0x1e7e8,0x1ea94,0x1ee64];
+
+    // Copy the expansion after BIOS load, before the game's BSS clear. A 2MB
+    // machine mirrors the probe into an unused word and retains the 0.4 tables.
+    static void Start(byte[] exe,bool skills){
+        var c=new Code(Boot);
+        c.Set(8,0x80210630);c.Set(9,0x80010630);
+        c.Emit(0xad080000,0x8d2a0000,0,0xad000000);
+        c.Branch(0x11480000,"launch");
+        c.Set(8,0x80000000+Blob);c.Set(9,0x80000000+Ext);c.Set(10,0x80000000+Blob+Size);
+        c.Label("copy");c.Emit(0x8d0b0000,0x25080004,0xad2b0000);
+        c.Branch(0x150a0000,"copy",0x25290004);
+        for(int j=0;j<3;j++){
+            c.Set(8,0x80000000u+(uint)Hooks[j]);c.Set(9,Jump(Ext+j*0x180));
+            c.Emit(0xad090000,0xad000004);
+        }
+        if(skills){
+            int[] sites=[0x36ed4,0x386ec,0x390a8,0x367ac,0x3a6d0,0x3c068,0x36434,0x15520];
+            uint[] expected=[0x0c00dea5,0x0c00dea5,0x0c00dea5,0x0c00ddf3,0x9603003c,0x0c00f045,0x0c00e573,0];
+            for(int j=0;j<sites.Length;j++){
+                if(BitConverter.ToUInt32(exe,sites[j]-0xf800)!=expected[j])throw new InvalidDataException($"Sai vị trí {sites[j]:X}");
+                c.Set(8,0x80000000u+(uint)sites[j]);c.Set(9,Jump(Ext+0x9000+j*8)|(j==7?0u:0x04000000u));
+                c.Emit(0xad090000);
+                if(j==4)c.Emit(0xad000004);
+            }
+        }
+        // Update only class records 112..145. The unextended pointers remain
+        // available in the executable in case the memory probe fails.
+        c.Set(8,0x80000000u+FullRoster.Base+112*48);
+        c.Set(9,0x80000000u+Motion);c.Set(10,0x80000000u+Frames);
+        c.Emit(0x240b0022,0x240c781b);
+        c.Label("links");c.Emit(0xad090020,0xad0a0024,0xa50c0028,0x25290200,0x254a0040,0x256bffff);
+        c.Branch(0x15600000,"links",0x25080030);
+        c.Label("launch");c.Emit(Jump(0x6c4ec),0);
+        c.Write(exe,0xf800,2048);
+    }
+    // The order table is a linked list. Prepend the texture and palette
+    // transfer immediately before the quad that consumes them.
+    static void Renderer(byte[] ext,int index){
+        var c=new Code(Ext+index*0x180);
+        c.Save();
+        c.Emit(index==2?0x01e04021u:0x02804021u); // descriptor + 7
+        c.Set(9,0x80000000+Frames+7);
+        c.Emit(0x01094023,0x2d091000);
+        c.Branch(0x11200000,"pass");
+        c.Emit(0x000841c0,0x3c098021,0x01094021); // packet = base + frame * 1024
+        c.Emit(0x3c098020,0x8d2a0ffc,0,0x254a0001,0x314a03ff,0xad2a0ffc,0x000a5280,
+            0x3c0b8030,0x014b5025,0x01406021);
+        // Preserve the original low 24-bit link to the polygon and its OT tag.
+        c.Emit(0x3c0dff00,0x006d7024,0x00037a00,0x000f7a02,0x3c0d8f00,0x01ed7825,
+            0xad4f0000,0x000c6200,0x000c6202,0x018e1825,0x240b008f);
+        c.Label("words");c.Emit(0x8d0d0000,0x25080004,0xad4d0004,0x256bffff);
+        c.Branch(0x15600000,"words",0x254a0004);
+        c.Label("pass");c.Restore();
+        c.Emit(0xaca30070,Jump(Hooks[index]+8),index==2?0x91e20000u:0x92820000u);
+        c.Write(ext,Ext,0x180);
+    }
+    // OVER2 draws a unit with s0 pointing to its live 0x60-byte record.
+    static void Reactions(byte[] ext){
+        var c=new Code(Ext+0x500);c.Save();
+        c.Emit(0x92080029,0x9609002a,0x2508ff90,0x2d0a0022);
+        c.Branch(0x11400000,"done");
+        c.Emit(0x320b1fff,0x3c0c8020,0x016c5821,0x916d6000,0x960e0038,
+            0x00084180,0x3c0c8020,0x358c8000,0x010c4021);
+        c.Branch(0x11200000,"death");
+        // One frame per six draws. Frame descriptors 272..511 follow the poses.
+        c.Emit(0x916a6001,0xa1606000);
+        c.Branch(0x11400000,"normal");
+        c.Emit(0x254affff,0xa16a6001,0x916d6002,0x916e6003);
+        c.Branch(0x15400000,"frame");
+        c.Branch(0x11c00000,"frame");
+        c.Emit(0x25ceffff,0xa16e6002,0xa1606003,0x240f0012,0xa16f6001);
+        c.Label("frame");
+        c.Emit(0x2d4e000c,0x2d4f0006,
+            0x000d6040,0x018d6021,0x018e6021,0x018f6021,0x000c60c0);
+        c.Set(4,0x80208880);c.Branch(0x10000000,"done",0x008c2021);
+        c.Label("normal");c.Emit(0x8e0a0000,0,0x314a8000);
+        c.Branch(0x11400000,"done");
+        c.Emit(0x012e502b);
+        c.Branch(0x11400000,"done");
+        c.Emit(0x920a0048,0,0x2d4a000c);
+        c.Branch(0x11400000,"done");
+        c.Branch(0x10000000,"done",0x25040028);
+        c.Label("death");
+        c.Emit(0x2daa0010);
+        c.Branch(0x11400000,"done",0x25040038);
+        c.Emit(0x25ad0001,0xa16d6000,0x2daa0006);
+        c.Branch(0x11400000,"done",0x25040030);
+        c.Emit(0x25040028);
+        c.Label("done");c.Restore();
+        c.Emit(Jump(0x1e264),0x02c03821);c.Write(ext,Ext,0x200);
+    }
+    static void Word(byte[] bytes,int pos,uint value)=>BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(pos),value);
+    static byte[] Extension(Skill[]? skills){
+        byte[] ext=new byte[Size];
+        for(int i=0;i<3;i++)Renderer(ext,i);
+        Reactions(ext);
+        for(int i=0;i<34;i++){
+            int m=Motion-Ext+512*i;
+            void Link(int pos,int offset)=>Word(ext,pos,0x80200000u+(uint)offset);
+            for(int j=0;j<16;j++)Link(m+j*4,m+64+64*(j<3?1:j<6?0:2));
+            for(int s=0;s<5;s++){
+                int pos=m+64+s*64;
+                int[] sequence=Sprites32.Sequences[s],ticks=Sprites32.Times(i,s);
+                for(int j=0;j<sequence.Length;j++){
+                    Link(pos,0x8000+i*64+8*sequence[j]);Word(ext,pos+4,(uint)ticks[j]);pos+=8;
+                }
+                Link(pos+8,0x8000+i*64+(s==4?56:0));Word(ext,pos+12,255);
+            }
+            for(int f=0;f<8;f++){
+                int n=8*i+f,p=0x10000+n*1024;
+                var frame=Sprites32.Frames[n];
+                // CLUT at (432,480) and 4bpp texture at (424,480), page 22.
+                Word(ext,p,0xa0000000);Word(ext,p+4,0x01e001b0);Word(ext,p+8,0x00010010);
+                Buffer.BlockCopy(frame.Palette,0,ext,p+12,32);
+                Word(ext,p+44,0xa0000000);Word(ext,p+48,0x01e001a8);Word(ext,p+52,0x00200008);
+                frame.Texels.CopyTo(ext,p+56);Word(ext,p+568,0x01000000);
+                int dx=f==1?2:f==2?-4:f==5?3:0,dy=f==4?-2:0;
+                byte[] desc=[(byte)(dx-16),(byte)(dy-32),160,224,32,32,0,0x6c];
+                desc.CopyTo(ext,0x8000+n*8);
+            }
+        }
+        if(skills!=null){
+            var code=File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"skills.mips"));
+            if(code.Length is <128 or >0x5000)throw new InvalidDataException("skills.mips");
+            code.CopyTo(ext,0x9000);
+            Skill.Validate(skills);
+            foreach(var s in skills){
+                int slot=(s.Id-112)*3+s.Kind;
+                int pos=0xe000+slot*12;
+                Word(ext,pos,(uint)(s.Power|s.Extra<<16));
+                Word(ext,pos+4,(uint)(s.MP|s.Turns<<16|s.Index<<24));
+                Word(ext,pos+8,(uint)((s.Enabled?1:0)|(s.Magic?256:0)));
+                System.Text.Encoding.ASCII.GetBytes(s.Name).CopyTo(ext,0xe500+s.Index*32);
+                for(int j=0;j<3;j++){
+                    int n=272+s.Index*3+j,p=0x10000+n*1024;
+                    var frame=s.Frame(j);
+                    Buffer.BlockCopy(ext,0x10000,ext,p,572);
+                    Buffer.BlockCopy(frame.Palette,0,ext,p+12,32);
+                    frame.Texels.CopyTo(ext,p+56);
+                    Buffer.BlockCopy(ext,0x8000,ext,0x8000+n*8,8);
+                }
+            }
+        }
+        return ext;
+    }
+    public static void Install(FileStream file,Skill[]? skills){
+        int lba=checked((int)(file.Length/2352))-OffsetFromEnd;
+        byte[] sector=new byte[2352];
+        void Read(int n){file.Position=(long)n*2352;file.ReadExactly(sector);}
+        void Write(int n){Disc.Repair(sector);file.Position=(long)n*2352;file.Write(sector);}
+        byte[] exe=new byte[NewSectors*2048];
+        for(int j=0;j<302;j++){Read(24+j);Buffer.BlockCopy(sector,24,exe,j*2048,2048);}
+        if(BitConverter.ToUInt32(exe,16)!=0x8006c4ec||BitConverter.ToUInt32(exe,28)!=0x96800)throw new InvalidDataException("Sai PS-X EXE");
+        Word(exe,16,0x80000000u+Boot);Word(exe,28,(uint)exe.Length-2048);
+        // Guard dispatch by the motion pointer. Works on the original RAM size too.
+        uint[] guard=[0x8e020010,0,0x00021402,0x34038020,0x14430003,0,Jump(Ext+0x500),0,Jump(0x1e264),0x02c03821];
+        Buffer.BlockCopy(guard,0,exe,0x154f0-0xf800,guard.Length*4);
+        Start(exe,skills!=null);Extension(skills).CopyTo(exe,Blob-0xf800);
+        if(skills!=null){
+            // The default trampoline preserves the original selection routine on 2 MB.
+            Word(exe,0x15520-0xf800,Jump(0xc976c));
+            int target=0x1727b0;
+            Read(target/2352);
+            if(BitConverter.ToUInt32(sector,target%2352)!=0x0c0325db)throw new InvalidDataException("Sai tầm đánh");
+            Word(sector,target%2352,0x0c005548);Write(target/2352);
+        }
+        for(int j=0;j<NewSectors;j++){
+            Read(lba+j);
+            if(sector[18]!=8||sector.AsSpan(24,2048).ContainsAnyExcept((byte)48,(byte)0))throw new InvalidDataException("Vùng đệm không trống");
+            Buffer.BlockCopy(exe,j*2048,sector,24,2048);Write(lba+j);
+        }
+        int call=0x17c264/2352,site=0x17c264%2352;
+        Read(call);
+        if(BitConverter.ToUInt32(sector,site)!=0x8e040018)throw new InvalidDataException("Sai OVER2");
+        Word(sector,site,0x0c00553c);Word(sector,site+4,0x8e040018);Word(sector,site+8,0);Write(call);
+        Read(22);
+        void Both(int offset,int value){
+            Word(sector,24+offset,(uint)value);
+            BinaryPrimitives.WriteInt32BigEndian(sector.AsSpan(28+offset),value);
+        }
+        int filler=BitConverter.ToInt32(sector,24+96+2);
+        if(filler>lba||BitConverter.ToInt32(sector,24+650)!=24||BitConverter.ToInt32(sector,24+658)!=302*2048)
+            throw new InvalidDataException("Sai thư mục ISO");
+        Both(106,(lba-filler)*2048);Both(650,lba);Both(658,exe.Length);Write(22);
+    }
+}

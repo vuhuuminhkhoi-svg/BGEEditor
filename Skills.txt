@@ -1,0 +1,80 @@
+112|Royal Guard|0|15|2|0|Đồng minh trong 2 ô giảm sát thương|Royal Guard
+112|Holy Judgment|45|160|30|1|Đòn trắng, có xác suất choáng|Slash
+113|Soul Reaver|0|25|0|0|Hút máu từ sát thương vật lý|Soul
+113|Death Strike|35|180|10|0|Đòn tối, tiêu hao % HP hiện tại|Slash
+114|Bushido|0|20|10|0|Tăng chí mạng và chính xác|Star
+114|Sakura Storm|60|130|1|0|Chém mọi địch kề bên|Storm
+115|Plunder|0|15|10|0|Hạ địch hồi HP và MP|Soul
+115|Armor Break|30|140|25|2|Giảm phòng thủ|Slash
+116|Sky Hunter|0|25|0|0|Tăng sát thương lên mục tiêu mặt đất|Star
+116|Dive Bomb|50|170|3|0|Lao xuống, tầm đề xuất 3|Bolt
+117|Sword Instinct|0|25|0|0|Né đòn vật lý|Star
+117|Triple Slash|55|65|3|0|Ba nhát chém cộng dồn|Slash
+118|Executioner|0|50|30|0|Tăng sát thương khi địch dưới ngưỡng HP|Soul
+118|Shadow Kill|60|165|50|0|Xuyên một phần DEF|Slash
+119|Blood Rage|0|4|10|0|Tăng công theo từng phần HP mất|Soul
+119|Savage Claw|40|85|30|3|Hai đòn, có thể gây độc|Slash
+120|Divine Presence|0|15|2|0|Hào quang kháng phép|Royal Guard
+120|Heaven's Wrath|110|200|1|0|Ánh sáng lan quanh mục tiêu|Bolt
+120|Sacred Blessing|130|20|20|2|Hồi HP, giải độc và choáng, tăng DEF|Heal
+121|Sharpshooter|0|20|15|0|Đứng yên tăng chính xác và chí mạng|Star
+121|Piercing Shot|45|140|4|0|Xuyên theo đường thẳng|Arrow
+122|Divine Momentum|0|5|30|0|Tăng sát thương theo số ô đã đi, có giới hạn|Star
+122|Heaven Spear|50|160|30|0|Tăng sát thương lên hệ tối|Arrow
+123|Spirit Link|0|10|0|0|Quái cùng đội tăng công|Royal Guard
+123|Komodo Breath|65|150|0|0|Triệu hồi Komodo phun lửa|Flame
+123|Beast Empower|55|25|15|3|Tăng công và thủ cho một quái|Star
+124|Advanced Contract|0|5|0|0|Quái cùng đội hồi HP mỗi lượt|Heal
+124|Minotaur Rampage|95|190|30|1|Minotaur đánh lan và gây choáng|Storm
+124|War Beast Pact|100|25|20|2|Quái trong 2 ô tăng công và thủ|Royal Guard
+125|Eternal Contract|0|15|5|0|Quái cùng đội tăng công, thủ và hồi HP|Heal
+125|Tiamat Apocalypse|180|260|2|0|Tiamat gây sát thương tối và nước diện rộng|Storm
+125|Astral Dominion|150|30|1|2|Quái trong 3 ô tăng công, thủ và di chuyển|Star
+126|Opportunist|0|30|0|0|Tăng sát thương lên địch có trạng thái xấu|Soul
+126|Venom Blade|30|135|70|3|Lưỡi kiếm gây độc|Slash
+127|Star Step|0|2|0|0|Thưởng di chuyển sau đòn đánh|Star
+127|Meteor Lance|55|175|3|0|Thương ánh sáng, tầm đề xuất 3|Arrow
+128|Thick Scales|0|20|0|0|Giảm sát thương vật lý|Royal Guard
+128|Venom Bite|30|145|60|3|Cắn gây độc|Flame
+129|Berserk|0|35|50|0|Tăng công khi HP thấp|Soul
+129|Earth Shatter|50|140|25|1|Chấn động kề bên, có thể choáng|Storm
+130|Mirror Body|0|20|0|0|Phản sát thương phép|Royal Guard
+130|Shadow Clone|80|175|0|0|Phân thân bóng tối|Soul
+130|Identity Theft|70|25|15|2|Giảm công địch và tăng công bản thân|Soul
+131|Master Archer|0|1|15|0|Thưởng tầm bắn và chính xác|Star
+131|Arrow Rain|55|125|4|0|Mưa tên diện rộng, tầm đề xuất 4|Arrow
+132|War Leader|0|15|2|0|Đồng minh xung quanh tăng công|Royal Guard
+132|Stampede|45|155|3|0|Càn quét theo đường thẳng|Arrow
+133|Dual Instinct|0|30|50|0|Có xác suất đánh thêm một lần|Star
+133|Twin Breath|65|85|100|3|Hai luồng hơi độc|Flame
+134|Healing Aura|0|5|2|0|Hồi HP đồng minh xung quanh|Heal
+134|Holy Beam|75|170|0|0|Tia sáng thánh|Bolt
+134|Angel Feather|70|25|0|3|Giải độc và choáng, tăng kháng phép|Heal
+135|Fear Aura|0|10|2|0|Địch xung quanh giảm công|Soul
+135|Nightmare Pulse|85|185|0|0|Xung bóng tối|Storm
+135|Eternal Fear|80|25|0|2|Giảm công và thủ|Soul
+136|Hell Predator|0|30|0|0|Tăng sát thương lên địch trúng độc hoặc choáng|Flame
+136|Triple Fang|55|65|3|0|Ba lần cắn lửa tối|Slash
+137|Poison Armor|0|35|0|3|Kẻ đánh cận chiến có thể trúng độc|Royal Guard
+137|Death Sting|40|160|80|3|Nọc độc mạnh|Arrow
+138|Root Regeneration|0|12|0|0|Đứng yên hồi HP|Heal
+138|Devour|50|150|50|0|Hút máu theo sát thương|Soul
+139|Rebirth|0|30|0|0|Hồi sinh một lần mỗi trận|Heal
+139|Solar Flare|110|210|1|0|Lửa mặt trời lan quanh mục tiêu|Flame
+139|Phoenix Blessing|100|20|20|2|Hồi HP và tăng công đồng minh|Heal
+140|Elemental Mastery|0|20|0|0|Giảm chi phí MP của skill mới|Star
+140|Elemental Storm|120|220|0|0|Bão nguyên tố|Storm
+140|Elemental Barrier|90|30|0|2|Giảm sát thương phép|Royal Guard
+141|Immortal Heads|0|12|0|0|Hồi HP mỗi lượt|Heal
+141|Eight Head Assault|85|135|4|0|Tấn công nhiều mục tiêu gần bên|Flame
+142|Fairy Dust|0|8|0|0|Hồi MP mỗi lượt|Star
+142|Nature Explosion|80|165|1|0|Bùng nổ thiên nhiên diện rộng|Storm
+142|Fairy Dance|75|25|1|3|Tăng nhanh nhẹn và di chuyển|Star
+143|Divine Protection|0|20|0|0|Giảm mọi sát thương|Royal Guard
+143|Divine Thunder|125|230|0|0|Sét thánh|Bolt
+143|Guardian Wings|110|30|0|2|Giảm sát thương cho đồng minh trong 2 ô|Royal Guard
+144|Night Hunter|0|20|15|0|Tăng né tránh và chí mạng|Soul
+144|Shadow Dive|45|155|40|2|Đòn tối có xác suất giảm chính xác|Slash
+145|Demonic Soul|0|20|20|0|Hạ mục tiêu hồi HP và MP|Soul
+145|Abyss Storm|125|230|1|0|Bão vực thẳm diện rộng|Storm
+145|Doom Curse|100|30|0|3|Giảm phòng thủ vật lý và phép|Soul

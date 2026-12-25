@@ -1,0 +1,47 @@
+{
+  "Edits": {
+    "706458": 148
+  },
+  "Routes": {
+    "6": {
+      "Level": 30,
+      "Targets": [
+        7
+      ]
+    },
+    "48": {
+      "Level": 20,
+      "Targets": [
+        83
+      ]
+    },
+    "75": {
+      "Level": 10,
+      "Targets": [
+        76
+      ]
+    },
+    "76": {
+      "Level": 20,
+      "Targets": [
+        85,
+        82,
+        84
+      ]
+    },
+    "83": {
+      "Level": 30,
+      "Targets": []
+    }
+  },
+  "Classes": {
+    "7": {
+      "Name": "Royal Knight",
+      "Template": 6
+    },
+    "83": {
+      "Name": "Holy Pegasus",
+      "Template": 48
+    }
+  }
+}
