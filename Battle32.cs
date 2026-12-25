@@ -42,11 +42,11 @@ static class Battle32 {
             c.Emit(0xad090000,0xad000004);
         }
         if(skills){
-            int[] sites=[0x36ed4,0x386ec,0x390a8,0x367ac,0x3a6d0,0x3c068,0x36434,0x15520];
-            uint[] expected=[0x0c00dea5,0x0c00dea5,0x0c00dea5,0x0c00ddf3,0x9603003c,0x0c00f045,0x0c00e573,0];
+            int[] sites=[0x36ed4,0x386ec,0x390a8,0x367ac,0x3a6d0,0x3c068,0x36434,0x15520,0x15528,0x15530,0x15538,0x15540];
+            uint[] expected=[0x0c00dea5,0x0c00dea5,0x0c00dea5,0x0c00ddf3,0x9603003c,0x0c00f045,0x0c00e573,0,0,0,0,0];
             for(int j=0;j<sites.Length;j++){
                 if(BitConverter.ToUInt32(exe,sites[j]-0xf800)!=expected[j])throw new InvalidDataException($"Sai vị trí {sites[j]:X}");
-                c.Set(8,0x80000000u+(uint)sites[j]);c.Set(9,Jump(Ext+0x9000+j*8)|(j==7?0u:0x04000000u));
+                c.Set(8,0x80000000u+(uint)sites[j]);c.Set(9,Jump(Ext+0x9000+j*8)|(j>=7?0u:0x04000000u));
                 c.Emit(0xad090000);
                 if(j==4)c.Emit(0xad000004);
             }
@@ -185,12 +185,22 @@ static class Battle32 {
         Buffer.BlockCopy(guard,0,exe,0x154f0-0xf800,guard.Length*4);
         Start(exe,skills!=null);Extension(skills).CopyTo(exe,Blob-0xf800);
         if(skills!=null){
-            // The default trampoline preserves the original selection routine on 2 MB.
-            Word(exe,0x15520-0xf800,Jump(0xc976c));
-            int target=0x1727b0;
-            Read(target/2352);
-            if(BitConverter.ToUInt32(sector,target%2352)!=0x0c0325db)throw new InvalidDataException("Sai tầm đánh");
-            Word(sector,target%2352,0x0c005548);Write(target/2352);
+            // On 2 MB each trampoline simply resumes the original subroutine.
+            void Redirect(int target,int original,int stub){
+                int pos=stub-0xf800;
+                if(BitConverter.ToUInt32(exe,pos+4)!=0)throw new InvalidDataException("Trùng mã menu");
+                Word(exe,pos,Jump(original));
+                Read(target/2352);
+                if(BitConverter.ToUInt32(sector,target%2352)!=(Jump(original)|0x04000000))
+                    throw new InvalidDataException($"Sai lệnh OVER2 {target:X}");
+                Word(sector,target%2352,Jump(stub)|0x04000000);Write(target/2352);
+            }
+            Redirect(0x1727b0,0xc976c,0x15520);
+            Redirect(0x17234c,0xc49dc,0x15528);
+            Redirect(0x1729dc,0x36398,0x15530);
+            Redirect(0x171438,0xc43dc,0x15538);
+            Redirect(0x1715b8,0xc43dc,0x15538);
+            Redirect(0x172954,0xc48d4,0x15540);
         }
         for(int j=0;j<NewSectors;j++){
             Read(lba+j);

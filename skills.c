@@ -58,15 +58,23 @@ static int roll(int chance){
  seed=seed*1664525u+1013904223u;
  return (seed>>16)%100<(unsigned)chance;
 }
-static int spend(Unit*u,Skill*k){
- if(!k)return 0;
+static int price(Unit*u,Skill*k){
  int cost=k->mp;
  if(role(u)==140)cost-=pct(cost,get(u,0)->power);
+ return cost;
+}
+static int spend(Unit*u,Skill*k){
+ if(!k)return 0;
+ int cost=price(u,k);
  if(u->mp<cost)return 0;
  u->mp-=cost;show(u,k);return 1;
 }
+typedef struct { Unit *pending,*armed,*target; int row; } Menu;
+#define menu ((volatile Menu*)0x80205800)
+#define current (*(Unit* volatile*)0x800a6b84)
 void reset(Unit*u){
  if(!ok(u))return;
+ menu->pending=menu->armed=0;
  State*s=st(u);
  for(int j=0;j<sizeof(State);j++)((B*)s)[j]=0;
  anim(u)[1]=anim(u)[3]=0;
@@ -92,10 +100,13 @@ static int eligible(Unit*u,Unit*v){
  if(id>=123&&id<=125)return monster(v)&&d<=(id==124?2:3);
  return d<=2;
 }
-static void support(Unit*u){
- Skill*k=get(u,2);if(!k)return;
+static Unit* nearest(Unit*u){
  Unit*best=0;
  each(v)if(eligible(u,v)&&(!best||dist(u,v)<dist(u,best)))best=v;
+ return best;
+}
+static void support(Unit*u,Skill*k){
+ Unit*best=nearest(u);
  if(!best||!spend(u,k))return;
  int p=k->power,q=k->extra,t=k->turns;
  each(v)if(eligible(u,v)){
@@ -140,7 +151,7 @@ void tick(Unit*u){
   case 142:heal(u,0,proc(u,k));break;
  }
  s->x=u->x;s->y=u->y;s->valid=1;
- support(u);
+
 }
 int aim(Unit*a,Unit*d,int score,int elem){
  int n=((int (*)(Unit*,Unit*,int,int))0x800377cc)(a,d,score,elem);
@@ -251,7 +262,11 @@ void impact(Unit*d,int base,Unit*a,int magic){
  case 133:if(!magic&&roll(p->power)){bonus=p->extra;show(a,p);}break;
  case 136:if(d->status&17)bonus=proc(a,p);break;
  }
- int cast=spend(a,k);
+ int cast=0;
+ if(menu->armed==a&&menu->target==d){
+  menu->armed=0;
+  cast=spend(a,k);
+ }
  if(cast){
   magic=k->magic;
   int power=k->power,q=k->extra;
@@ -288,12 +303,16 @@ int counter(Unit*a,int y,int ax,int ay){
 void reach(int x,int y,int range,int flags){
  Unit*u=*(Unit**)0x800a6b84;
  if(ok(u)){
-  Skill*k=get(u,1);
+  Skill*k=menu->pending==u?get(u,1):0;
   if(role(u)==131){range+=get(u,0)->power;show(u,get(u,0));}
-  if(k&&u->mp>=k->mp)switch(u->id){
+  if(k&&u->mp>=price(u,k)){
+   if(k->magic)range=max(range,3);
+   switch(u->id){
    case 116:case 121:case 127:case 131:case 132:range=max(range,k->extra);break;
   }
+   }
   if(k||role(u)==131)range=min(12,range);
  }
  ((void(*)(int,int,int,int))0x800c976c)(x,y,range,flags);
 }
+#include "menu.h"

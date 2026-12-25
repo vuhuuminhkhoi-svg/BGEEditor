@@ -11,9 +11,10 @@ for(const size of [2,8]){
  const mem=Buffer.alloc(size<<20),mask=mem.length-1,r=new Int32Array(32);
  const ptr=p=>mem.readUInt32LE(p)&mask,base=0x99960;
  exe.copy(mem,0x10000,2048);
- function run(pc,end){
+ function run(pc,end,observe){
  let hi=0,lo=0,delayed,next=pc+4;
  for(let count=0;pc!==end&&count<950000;count++){
+  if(observe)observe(pc);
   const v=mem.readUInt32LE(pc),op=v>>>26,s=r[v>>>21&31],t=v>>>16&31,d=v>>>11&31,imm=v<<16>>16,a=(s+imm)&mask;
   const u=r[t];let jump=next+4;
   if(delayed){r[delayed[0]]=delayed[1];delayed=null;}
@@ -75,6 +76,7 @@ for(const size of [2,8]){
  if(size===2){
   assert.equal(draw(112,0,1,32768),0x50000);
   assert.equal(ptr(base+112*48+32),0x13f00);
+  if(process.argv[3])for(const [site,dest] of [[0xc4eac,0xc49dc],[0xc540c,0x36398],[0xc40c8,0xc43dc],[0xc4248,0xc43dc],[0xc5384,0xc48d4]])run(site,dest);
   console.log("2MB fallback OK");continue;
  }
  let frames=new Set();

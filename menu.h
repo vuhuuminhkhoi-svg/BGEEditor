@@ -1,0 +1,129 @@
+// OVER2 command hooks. Native menu states 0..3 and -1 belong to the game.
+// Our private states 7, 8, 9 are ignored by the attack dispatcher.
+#define REG(p) (*(volatile W*)(p))
+#define phase REG(0x800a6854)
+#define cursor REG(0x800a6834)
+#define pad REG(0x800a67b4)
+#define nativeList ((void(*)(int,B*))0x800c49dc)
+#define sound ((void(*)(int))0x80021918)
+#define text ((void(*)(const char*,int,int,int,int))0x80020470)
+#define panel ((void(*)(int,int,int,int,int))0x8001cdbc)
+static int expanded(Unit*u){return ok(u)&&live(u)&&(unsigned)(u->id-112)<34;}
+int canAttack(void){
+ int native=((int(*)(void))0x800c43dc)();
+ Unit*u=current;
+ return native||(expanded(u)&&(get(u,2)||get(u,1)));
+}
+void cancelTarget(void){
+ menu->pending=menu->armed=menu->target=0;
+ ((void(*)(void))0x800c48d4)();
+}
+// Only the final player confirmation can arm the hit hook. No targeting
+// previews, counterattacks or later attacks inherit a missed action.
+void commitAttack(Unit*a,Unit*d){
+ menu->armed=0;
+ if(menu->pending==a&&a==current&&expanded(a)&&ok(d)&&live(d)&&a->side!=d->side){
+  menu->target=d;menu->armed=a;
+ }
+ menu->pending=0;
+ ((void(*)(Unit*,Unit*))0x80036398)(a,d);
+ menu->armed=menu->target=0;
+}
+static void digits(int n,int x,int y,int col){
+ char buf[6];int i=5;buf[i]=0;
+ do{buf[--i]='0'+n%10;n/=10;}while(n&&i);
+ text(buf+i,x,y,83,col);
+}
+static int normal(int count,B*flags){
+ for(int i=0;i<count&&i<3;i++)if(flags[i])return 1;
+ return 0;
+}
+static void paint(Unit*u,int count,B*flags){
+ int white=0x2335,gray=0x22f5;
+ panel(12,48,296,132,82);
+ text("ACTIVE SKILL",24,57,83,white);
+ text("MP",220,57,83,white);digits(u->mp,246,57,white);
+ for(int i=0;i<3;i++){
+  Skill*k=i?get(u,i):0;
+  if((i&&!k)||(!i&&!normal(count,flags)))continue;
+  int cost=i?price(u,k):0,y=80+i*22;
+  int enabled=i!=2||nearest(u)!=0;
+  int color=enabled&&cost<=u->mp?white:gray;
+  if(i==menu->row)text(">",22,y,83,white);
+  if(i){
+   const char *src=(const char*)(0x8020e500+k->fx*32);
+   char label[23];int n=0;
+   while(n<22&&src[n]){label[n]=src[n];n++;}label[n]=0;
+   text(label,38,y,83,color);digits(cost,252,y,color);
+  }else text("Normal attack",38,y,83,color);
+ }
+ int row=menu->row;
+ Skill*k=row?get(u,row):0;
+ const char*tip="Select target";
+ if(!row)tip="Original attacks";
+ if(row==2){
+  if(phase==8)tip="Confirm and end action";
+  else switch(u->id){
+   case 130:case 135:case 145:tip="Nearest enemy / 3";break;
+   case 123:tip="Nearest monster / 3";break;
+   case 124:tip="Allied monsters / 2";break;
+   case 125:tip="Allied monsters / 3";break;
+   default:tip="Allies / 2";break;
+  }
+ }
+ if(row==2&&!nearest(u))tip="No target";
+ if(k&&price(u,k)>u->mp)tip="Not enough MP";
+ text(tip,24,152,83,white);
+ // Same texture page restore and ordering table as the native attack list.
+ W*p=*(W**)0x800a67c0;
+ ((B*)p)[3]=1;p[1]=0xe1000000|(*(H*)0x800a6800&0x9ff);
+ *(W**)0x800a67c0=p+2;
+ ((void(*)(W*,W*))0x800553ec)((W*)(REG(0x800a67a0)+444),p);
+}
+void commands(int count,B*flags){
+ Unit*u=current;
+ if(!expanded(u)||(!get(u,1)&&!get(u,2))){
+  menu->pending=0;nativeList(count,flags);return;
+ }
+ if(phase==0){
+  menu->pending=menu->armed=0;
+  menu->row=normal(count,flags)?0:get(u,1)?1:2;phase=7;paint(u,count,flags);return;
+ }
+ if(phase!=7&&phase!=8){
+  if(phase==9)phase=0;
+  nativeList(count,flags);return;
+ }
+ int row=menu->row;
+ if(pad&64){
+  sound(4);
+  if(phase==8){phase=7;return;}
+  menu->pending=0;cursor=phase=~0u;return;
+ }
+ if(phase==7&&(pad&0x5000)){
+  int step=pad&0x1000?2:1;
+  do{row=(row+step)%3;}while(row?!get(u,row):!normal(count,flags));
+  menu->row=row;
+ }else if(pad&32){
+  Skill*k=row?get(u,row):0;
+  if((row==2&&!nearest(u))||(!row&&!normal(count,flags))||(row&&(!k||price(u,k)>u->mp))){
+   sound(4);
+  }else if(!row){
+   phase=9;return;
+  }else if(row==1){
+   sound(1);menu->pending=u;
+   // Master Jinn has no basic attack. Borrow the caster targeting record
+   // only in the transient battle list for this confirmed skill.
+   if(!count)*(volatile B*)0x800e7efc=0x39;
+   cursor=0;phase=~0u;return;
+  }else if(phase!=8){
+   phase=8;
+  }else{
+   support(u,k);sound(1);phase=0;
+   // Command 5 is the native end-action path.
+   REG(0x800a6920)=5;
+   ((void(*)(void))0x800c44e4)();
+   return;
+  }
+ }
+ paint(u,count,flags);
+}

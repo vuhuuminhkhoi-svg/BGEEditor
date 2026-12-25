@@ -1,7 +1,7 @@
 partial class Editor {
     void SkillEditor(bool smoke=false){
         Skill[] defs=Skill.Defaults(),rows=defs.ToArray();
-        using Form win=new(){Text="Skill Editor 0.6  •  Rise of Darkness",Font=Font,BackColor=BackColor,ForeColor=ForeColor,
+        using Form win=new(){Text="Skill Editor 0.7  •  Rise of Darkness",Font=Font,BackColor=BackColor,ForeColor=ForeColor,
             ClientSize=new(976,638),AutoScroll=true,StartPosition=FormStartPosition.CenterParent,AutoScaleMode=AutoScaleMode.Dpi,AutoScaleDimensions=new(96,96)};
         T Add<T>(T c,int x,int y,int w,int h) where T:Control{c.SetBounds(x,y,w,h);win.Controls.Add(c);return c;}
         Label L(string s,int x,int y,int w=125,int h=26)=>Add(new Label{Text=s},x,y,w,h);
@@ -24,7 +24,7 @@ partial class Editor {
         }
         var mp=Number("MP",390);var power=Number("Mức chính",535);var extra=Number("Mức phụ",680);var turns=Number("Số lượt",825);
         var help=L("",390,408,565,63);
-        L("Thử nghiệm • RAM 8 MB. Đòn sát thương tự kích hoạt khi đánh trúng, hỗ trợ theo lượt. Tầm đánh mở rộng đang thử nghiệm. Dùng save riêng.",390,481,558,82);
+        L("RAM 8 MB • Mở lệnh tấn công, dùng ↑ ↓ để chọn đánh thường hoặc skill. Phép hỗ trợ cần xác nhận hai lần và kết thúc hành động. Nội tại tự kích hoạt.",390,481,558,82);
         var restore=Btn("Đặt lại skill",18,579,155);var open=Btn("Mở JSON",185,579,178);
         var save=Btn("Lưu bộ 80 skill",390,579,185);var export=Btn("Xuất 34 class + 80 skill  •  BIN/CUE",590,579,360);
         export.BackColor=Color.Teal;export.ForeColor=Color.White;export.FlatStyle=FlatStyle.Flat;

@@ -18,6 +18,14 @@ j counterstub
 nop
 j reach
 nop
+j commands
+nop
+j commitAttack
+nop
+j canAttack
+nop
+j cancelTarget
+nop
 counterstub:
 lui $8,0x8020
 sw $4,0x5ff4($8)

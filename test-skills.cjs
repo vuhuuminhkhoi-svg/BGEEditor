@@ -27,6 +27,37 @@ module.exports=(mem,run,r,json,exe,read)=>{
   }
   r.fill(0);r[29]=ram(0x1fff00);
  }
+ const write=(p,v)=>mem.writeUInt32LE(v>>>0,p);
+ const menu=0x205800,phase=0xa6854,buttons=0xa67b4;
+ // Capture strings while executing the original glyph and panel routines.
+ for(const addr of [0x21918,0xcb42c]){
+  write(addr,0x03e00008);write(addr+4,0);
+ }
+ function key(v,count=1,end=0xc4eb4){
+  write(buttons,v);write(0xa67c0,0x80140000);
+  write(0xa67a0,ram(0x141000));write(0xa6754,ram(0x142000));write(0xa676c,ram(0x145000));
+  r[28]=ram(0xa5fc8);
+  r[4]=count;r[20]=ram(0xe7f00);mem[0xe7f00]=1;
+  let lines=[];
+  run(0xc4eac,end,pc=>{
+   if(pc===0x20470){let at=r[4]&0x7fffff;lines.push(mem.toString('ascii',at,mem.indexOf(0,at)))}
+  });
+  return lines;
+ }
+ function open(){
+  write(phase,0);write(0xa6b84,ram(a));
+  let lines=key(0);assert(word(0xa6754)>ram(0x142000));assert(lines.includes("ACTIVE SKILL"));return lines;
+ }
+ function damage(){
+  const lines=open();key(0x4000);key(32);
+  assert.equal(word(phase),0xffffffff);assert.equal(word(menu),ram(a));
+  assert.equal(word(0xa6834),0);return lines;
+ }
+ function confirm(){
+  r[4]=ram(a);r[5]=ram(d);r[2]=0x800f0000;
+  run(0xc540c,0x36398);assert.equal(word(menu+4),ram(a));
+ }
+ function selected(i=0){damage();confirm();return hit(i);}
  function hit(i=0){
   let site=[0x36ed4,0x386ec,0x390a8][i];r[4]=ram(d);r[[18,19,21][i]]=ram(a);r[19]=i===1?ram(a):100;r[20]=100;r[22]=0;
   run(site,0x37a94);assert.equal(r[4]>>>0,ram(d));return r[5];
@@ -36,7 +67,9 @@ module.exports=(mem,run,r,json,exe,read)=>{
   init(id);
   runInit();
   let k=defs.find(s=>s.Id==id&&s.Kind==1),cost=k.MP*(id==140?.8:1);
-  let dmg=hit();
+  let lines=damage();assert(lines.includes(k.Name.slice(0,22)));
+  assert.equal(half(a+44),500);confirm();
+  let dmg=hit();assert.equal(word(menu+4),0);
   assert(dmg>0&&dmg<=999,id+' damage '+dmg);
   assert.equal(half(a+44),500-cost,id+' MP');
   assert.equal(mem[fx(a)+2],k.Index,id+' FX');
@@ -48,6 +81,13 @@ module.exports=(mem,run,r,json,exe,read)=>{
   }
   init(id);set(a+44,0);hit();assert.equal(half(a+44),0);
   init(id);tick(a);let support=defs.find(s=>s.Id==id&&s.Kind==2);
+  assert.equal(half(a+44),500,'passives only on tick');
+  if(support){
+   let lines=open();assert(lines.includes(support.Name.slice(0,22)));key(0x1000);key(32);
+   assert.equal(word(phase),8);assert.equal(half(a+44),500);key(64);
+   assert.equal(word(phase),7);assert.equal(half(a+44),500);
+   key(32);key(32);assert.equal(word(0xa692c),100);assert.equal(word(0xa6994),3);
+  }
   assert.equal(half(a+44),500-(support?support.MP*(id==140?.8:1):0),id+' support');
   if(support)assert.equal(mem[fx(a)+2],support.Index);
  }
@@ -55,10 +95,51 @@ module.exports=(mem,run,r,json,exe,read)=>{
  init(1);assert.equal(hit(),100);
  init(1,128);assert.equal(hit(),80);
  init(1,143);assert.equal(hit(1),80);
- init(112);assert.equal(hit(),160);
- init(117);assert.equal(hit(),195);
- init(130);assert.equal(hit(2),200);
- init(113);set(a+42,500);assert.equal(hit(),180);assert.equal(half(a+42),495);
+ // Full OVER2 dispatch, from attack command through the menu and into targeting.
+ function dispatch(id){
+  init(id);r[28]=ram(0xa5fc8);
+  write(0xa6b84,ram(a));write(0xa6bc0,ram(0x99960+48*id));
+  write(0xa6b00,1);write(0xa69a4,1);write(0xa696c,4);write(0xa6998,0);
+  r[31]=0x110000;run(0xc40c8,0xc40d0);assert.equal(r[2],1);
+  function frame(v,end=0x110000){
+   write(buttons,v);write(0xa67c0,ram(0x140000));write(0xa6754,ram(0x142000));write(0xa676c,ram(0x145000));
+   r[31]=0x110000;run(0xc4df0,end,pc=>{if(pc===0x110000&&end!==pc)throw Error([id,word(phase),word(0xe7ef0),word(menu),word(0xa6998),word(0xa6834)].join(' '))});
+  }
+  frame(0);assert.equal(word(phase),7);
+  if(word(menu+12)===0)frame(0x4000);assert.equal(word(menu+12),1);
+  frame(32,0xc976c);assert.equal(word(menu),ram(a));assert.equal(half(a+44),500);
+  if(id===116)assert.equal(r[6],3);
+  if(id===140){assert.equal(word(0xa6b24),0x39);assert.equal(r[6],3);}
+ }
+ for(let id=112;id<=145;id++){
+  dispatch(id);
+  r[29]=ram(0x1fff00);r[28]=ram(0xa5fc8);
+  r[4]=ram(a);r[5]=ram(d);r[2]=0x800f0000;
+  set(d+4,2);mem[a+64]=90;mem[d+64]=50;
+  mem[a+70]=mem[a+71]=mem[d+70]=mem[d+71]=255;
+  mem[a+67]=mem[d+67]=20;
+  write(0xa6b64,0);mem[0xb0c18]=1;
+  run(0xc540c,0xc5414);
+  const cost=defs.find(s=>s.Id===id&&s.Kind===1).MP;
+  assert.equal(half(a+44),500-(id===140?96:cost),'native MP '+id);
+  assert(half(d+42)<1000,'native damage '+id);
+ }
+ console.log('34 OVER2 attack commands, input, glyphs and target dispatch OK');
+ for(let id=0;id<112;id++){init(id);write(0xa6b84,ram(a));write(phase,0);key(0,1,0xc49dc);}
+ init(112);open();key(32);key(0,1,0xc49dc);assert.equal(hit(),100);
+ init(112);open();key(64);assert.equal(word(0xa6834),0xffffffff);assert.equal(hit(),100);
+ init(112);set(a+44,10);open();key(0x4000);assert(key(32).includes("Not enough MP"));assert.equal(word(menu),0);
+ init(130);mem[d+32]=12;open();key(0x1000);assert(key(32).includes('No target'));
+ assert.equal(word(phase),7);assert.equal(half(a+44),500);
+ init(120);set(a+44,1);open();key(0x1000);assert(key(32).includes('Not enough MP'));
+ assert.equal(word(phase),7);assert.equal(half(a+44),1);
+ init(112);damage();run(0xc5384,0xc48d4);assert.equal(word(menu),0);
+ init(112);damage();assert.equal(hit(),100);assert.equal(half(a+44),500);
+ init(112);damage();confirm();run(r[31]&0x7fffff,0xc5414);assert.equal(hit(),100);
+ init(112);assert.equal(selected(),160);assert.equal(hit(),100);
+ init(117);assert.equal(selected(),195);
+ init(130);assert.equal(selected(2),200);
+ init(113);set(a+42,500);assert.equal(selected(),180);assert.equal(half(a+42),495);
  init(141);set(a+42,500);tick(a);assert.equal(half(a+42),620);
  init(1,139);set(d+42,50);r[4]=ram(d);r[18]=ram(a);r[19]=100;r[22]=0;run(0x36ed4,0x36edc);assert.equal(half(d+42),300);
  function accuracy(id){
@@ -67,20 +148,20 @@ module.exports=(mem,run,r,json,exe,read)=>{
  }
  assert.equal(accuracy(114),80);assert.equal(accuracy(1),70);
  function range(id){
-  init(id);mem.writeUInt32LE(ram(a),0xa6b84);r[6]=1;
+  init(id);mem.writeUInt32LE(ram(a),0xa6b84);if(id>=112)damage();r[6]=1;
   run(0x15520,0xc976c);return r[6];
  }
  assert.equal(range(116),3);assert.equal(range(131),4);assert.equal(range(1),1);
  function counter(id){
-  init(id);hit();r[17]=ram(a);r[4]=1;r[5]=r[6]=r[7]=0;
+  init(id);if(id>=112)selected();else hit();r[17]=ram(a);r[4]=1;r[5]=r[6]=r[7]=0;
   run(0x36434,0x3643c);return r[2];
  }
  assert.equal(counter(118),2);assert.equal(counter(1),1);
- init(133);hit();assert.equal(half(d+4)&16,16);
+ init(133);selected();assert.equal(half(d+4)&16,16);
  for(let n=0;n<4;n++)tick(d);assert.equal(half(d+4)&16,0);
  init(112);set(a+44,0);mem[b+41]=132;assert.equal(hit(),115);
  init(112);set(a+44,0);mem[b+41]=112;mem[b+37]=1;assert.equal(hit(),85);
- init(112);const active=records+12;set(active,220);assert.equal(hit(),220);set(active,160);
+ init(112);const active=records+12;set(active,220);assert.equal(selected(),220);set(active,160);
  mem[active+8]=0;init(112);assert.equal(hit(),100);mem[active+8]=1;
  assert.equal(hashes.size,240);
  const orig=fs.openSync((process.env.BGE_DIR||'H:/PSP/BGE VH/BGE VH')+'/Brigandine - Grand Edition (Japan) (Disc '+process.argv[2].match(/Disc(\d)/)[1]+').bin','r');

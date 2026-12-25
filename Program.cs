@@ -32,7 +32,7 @@ partial class Editor:Form
                     fields.Add(p,f);
                     if(Original(p)!=Disc.Read(other,p,f.Word))throw new InvalidDataException($"Hai đĩa khác nhau tại {p:X}");
                 }
-        Text="Brigandine GE   /   Mod Editor 0.6     •     BGE VH";
+        Text="Brigandine GE   /   Mod Editor 0.7     •     BGE VH";
         AutoScaleMode=AutoScaleMode.Dpi; AutoScaleDimensions=new SizeF(96,96);
         Font=new Font("Segoe UI",10);
         Size=new Size(1240,760);MinimumSize=new Size(960,540);
@@ -52,7 +52,7 @@ partial class Editor:Form
             button.FlatAppearance.BorderSize=0;
             button.Click+=action;return button;
         }
-        top.Controls.AddRange([category,search,ActionButton("Skill Editor • 80",(_,_)=>SkillEditor(),true),ActionButton("34 class + hoạt ảnh",(_,_)=>ShowRoster(),true),ActionButton("Gói 5 class",(_,_)=>NewWindow()),ActionButton("Hoàn tác",(_,_)=>Undo()),ActionButton("Khôi phục ô",(_,_)=>{
+        top.Controls.AddRange([category,search,ActionButton("Skill Editor • 80 / Menu",(_,_)=>SkillEditor(),true),ActionButton("34 class + hoạt ảnh",(_,_)=>ShowRoster(),true),ActionButton("Gói 5 class",(_,_)=>NewWindow()),ActionButton("Hoàn tác",(_,_)=>Undo()),ActionButton("Khôi phục ô",(_,_)=>{
             if(grid.CurrentCell?.Tag is int p){Change(p,Original(p));Render();}
         }),ActionButton("Đặt lại tất cả",(_,_)=>{if(HasChanges&&Confirm("Xóa mọi thay đổi đang mở?"))Replace(new Mod([],[],[]));})]);
         bottom.Controls.AddRange([ActionButton("Mở mod",(_,_)=>OpenMod()),ActionButton("Lưu mod JSON",(_,_)=>SaveMod()),
