@@ -98,6 +98,7 @@ module.exports=t=>{
   hero(0,1);write(phase,0);write(0xa6b84,ram(a));assert(key(0).includes(king.Name));
   console.log(`Rune Gauge: ${tops.length} Ultimates, charge, cap, lock, miss and sure hit OK`);
  }
+ if(tops.some(k=>k.Owner===113))assert.equal(tops.filter(k=>!k.Monster).length,114,'every Rune Knight');
  const common=tops.find(k=>k.Owner===6&&!k.Monster);
  if(common){hero(6,9);write(phase,0);write(0xa6b84,ram(a));assert(!key(0).includes(common.Name));
   hero(6,10);write(phase,0);write(0xa6b84,ram(a));assert(key(0).includes(common.Name));}

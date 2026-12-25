@@ -62,11 +62,11 @@ sealed class Art {
     public double Points()=>Kind switch{
         ArtKind.HỗTrợ=>AllySide()*(1+.5*Radius)*1.3+Range*4+75,
         ArtKind.SuyYếu=>EnemySide()*(1+.5*Radius)*2.4+Range*4+75,
-        _=>Power*(1+Area())*(Kind==ArtKind.Phép?1.1:1)+Riders()};
-    public static double Target(Art a)=>a.Monster?330:a.Owner<Kings?390:320;
+        _=>Power*(1+Area())+Riders()};
+    public static double Target(Art a)=>a.Monster?380:a.Owner<Kings?430:370;
     void Balance(){
         if(!Ultimate)MP=Math.Clamp((int)Math.Round((Points()-90)/1.8/5)*5,15,120);
-        else if(Damage)Power=Math.Clamp((int)Math.Round((Target(this)-Riders())/(1+Area())/(Kind==ArtKind.Phép?1.1:1)/5)*5,130,330);
+        else if(Damage)Power=Math.Clamp((int)Math.Round((Target(this)-Riders())/(1+Area())/5)*5,130,330);
     }
     static Art Read(int owner,bool monster,bool ultimate,string name,string spec){
         var a=new Art{Owner=owner,Monster=monster,Ultimate=ultimate,Name=name};

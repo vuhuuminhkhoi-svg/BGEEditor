@@ -4,111 +4,111 @@
 3|Rune Cascade|M165 water r3 t1|Grand Rune Tempest|M water r5 t2 burn20
 4|Imperial Edict|P150 black r2 weak20 d2|Emperor's Judgment|P black r3 t1 crit25 weak25 d3
 5|Jester's Gambit|P145 fire r2 crit35|Carnival of Madness|P fire a2 r2 poison45 blind20 d2
-6|Black Knight's Oath|P160 black r2 drain20
-7|Chaos Whisper|M170 black r3 burn20
-8|Wind Arrow|P135 green r4 blind15 d2
-9|Clockwork Lance|P150 r2 pierce40
-10|Mountain Cleaver|P160 r1 vuln20 d2
-11|Traitor's Edge|P155 black r1 exec25
-12|Reckless Charge|P165 r2 crit15
-13|Shield of Almekia|S r2 t1 def25 ward10 d2
-14|Swallow Reversal|P140 r1 crit30 nocounter
-15|Hymn of Dawn|S r3 t1 heal30 mana8
-16|Vixen's Lure|C r3 weak20 blind20 d2
-17|Silent Iai|P150 r1 crit25
-18|Petal Charm|C r3 t1 weak15 d2
-19|Skylance Dive|P150 white r3
-20|Severe Sermon|M160 white r3 weak15 d2
-21|Lion's Courage|P145 r1 atk10 d2
-22|Shield Bash|P135 r1 stun30 d1
-23|Quiet Prayer|S r3 heal35 cure
-24|Swift Thrust|P140 r2 nocounter
-25|Blessed Armor|S r3 def30 ward20 d3
-26|Iron Meditation|P145 white r1 def15 d2
-27|Tiger Palm|P150 r1 stun20 d1
-28|Pathfinder Shot|P130 r4 vuln15 d2
-29|Shogun's Resolve|P160 r1 exec20
-30|Line Breaker|P145 r2 l2
-31|Stubborn Strike|P155 r1 drain15
-32|Guardian's Cut|P140 r1 def15 d2
-33|Boulder Toss|P145 r3
-34|Mirage Kiss|C r3 blind30 d2
-35|Loyal Blade|P145 r1 ward20 d2
-36|Youthful Spirit|P140 r1 atk12 d2
-37|Watchman's Lance|P140 r2 weak15 d2
-38|Butterfly Waltz|S r3 t1 agi15 step1 d2
-39|Blood Axe|P165 r1 drain15
-40|Star Reading|M160 r3 blind15 d2
-41|Ancient Curse|C r3 weak20 vuln20 d2
-42|Grapple Slam|P145 r1 stun25 d1
-43|Sun's Mercy|S r3 t1 heal30 atk10 d2
-44|Prism Bolt|M165 r3 burn15
-45|Flash Cut|P150 r1 agi15 d2
-46|Humble Offering|S r3 heal30 mana5
-47|Song of Rest|S r3 t1 heal25 cure
-48|Rose Lance|P145 r2 crit20
-49|Gentle Light|S r3 heal40
-50|Wandering Psalm|S r3 t1 ward25 d2
-51|Heavy Rampart|P150 r1 def20 d2
-52|Twin Arrows|P145 r4 crit15
-53|Wild Katana|P155 r1 crit20
-54|Skull Crusher|P165 r1 vuln15 d2
-55|Village Prayer|S r2 t1 heal25 def10 d2
-56|Snow Bell|S r3 heal30 ward20 d2
-57|Grave Moss|M160 green r3 poison40 d2
-58|High Mass|M165 white r3 heal10
-59|Savage Roar|C r2 t1 weak20 d2
-60|Rising Knee|P145 r1 nocounter
-61|Fair Judgment|M155 white r3 vuln15 d2
-62|Penitent Hammer|M150 white r2 stun20 d1
-63|Oak Ward|S r3 def25 heal15 d2
-64|Lucky Charm|S r3 agi20 heal15 d2
-65|Shadow Stitch|P140 black r2 stun25 d1
-66|Root Snare|C r3 stun45 d1
-67|Rune Overload|M175 r3 crit15
-68|Brave Swing|P145 r1 heal8
-69|Ember Spark|M150 fire r3
-70|Steady Guard|P140 r1 def12 d2
-71|Bear Hug|P150 r1 weak15 d2
-72|Hunter's Mark|C r4 vuln30 d3
-73|Flame Whip|M155 fire r3 weak10 d2
-74|Healing Rain|S r3 t1 heal30
-75|Bright Ribbon|S r3 t1 agi12 ward15 d2
-76|Piercing Gale|P140 green r2 pierce30
-77|Double Edge|P160 r1 crit10
-78|Chakra Release|S r1 t1 heal25 atk12 d2
-79|Velvet Hex|C r3 t1 vuln20 d2
-80|Skipping Stone|P125 r4 stun20 d1
-81|Candle Dance|M155 fire r3 blind15 d2
-82|Lava Seed|M160 fire r3 vuln15 d2
-83|Smoke Screen|C r3 t1 blind25 d2
-84|Feather Shot|P135 r4 agi12 d2
-85|Tidal Lance|M160 water r3 l3
-86|Devoted Heart|S r3 heal35 mana8
-87|Stern Doctrine|M160 white r3 weak20 d2
-88|Fairy Whisper|S r3 mana20
-89|Amazon Drive|P150 r2 atk10 d2
-90|Heartseeker|P145 r4 exec20
-91|Honest Blow|P150 r1 vuln10 d2
-92|Red Rosary|M155 fire r3 heal8
-93|Ambush|P150 r2 exec20 nocounter
-94|Champion's Fist|P160 r1 weak15 d2
-95|Sword of Youth|P145 r1 agi12 d2
-96|Saintly Veil|S r3 t1 ward30 heal10 d2
-97|Ice Mirror|M155 water r3 ward15 d2
-98|Black Banner|P155 black r1 atk12 d2
-99|Vanishing Blade|P145 r2 nocounter crit15
-100|Brawler's Pride|P155 r1 heal8
-101|Mana Siphon|M150 r3 burn25
-102|Tiny Miracle|S r4 heal25 agi10 d2
-103|Moonlit Prayer|S r3 heal30 ward15 d2
-104|Golden Dawn Cut|P155 white r1 crit15
-105|Crescent Spear|P145 r2 crit15 weak10 d2
-106|Temple Strike|P145 white r1 heal10
-107|Dream Prophecy|M155 r3 stun20 d1
-108|Swamp Miasma|C r3 t1 poison50 weak10 d2
-109|Clarence Charge|P145 r2 stun15 d1
-110|Mad Bull Rush|P165 r2
-111|Trapper's Net|C r3 stun35 weak15 d1
-112|Death's Whisper|P145 black r5 exec25
-113|Fallen Honor|P160 black r1 vuln20 d2
+6|Black Knight's Oath|P160 black r2 drain20|Requiem of Almekia|P black r3 drain40 exec30
+7|Chaos Whisper|M170 black r3 burn20|Genesis of Chaos|M black r4 t2 burn30
+8|Wind Arrow|P135 green r4 blind15 d2|Gale of Freedom|P green r5 t1 step1 agi15 d2
+9|Clockwork Lance|P150 r2 pierce40|Overdrive Protocol|P r3 l3 pierce60 nocounter
+10|Mountain Cleaver|P160 r1 vuln20 d2|Avalanche Blade|P water r2 a1 vuln25 stun20 d2
+11|Traitor's Edge|P155 black r1 exec25|Night of Betrayal|P black r2 exec45 nocounter
+12|Reckless Charge|P165 r2 crit15|Unbroken Rampage|P r2 a1 crit30
+13|Shield of Almekia|S r2 t1 def25 ward10 d2|Aegis Breaker|P white r2 vuln30 def20 d3
+14|Swallow Reversal|P140 r1 crit30 nocounter|Hundred Blade Moon|P r2 crit45 nocounter
+15|Hymn of Dawn|S r3 t1 heal30 mana8|Celestial Choir|S r4 t3 heal45 mana15 cure ward20 d3
+16|Vixen's Lure|C r3 weak20 blind20 d2|Crimson Masquerade|M fire r4 t1 weak25 blind20 d2
+17|Silent Iai|P150 r1 crit25|Nameless Draw|P r2 crit40 pierce40
+18|Petal Charm|C r3 t1 weak15 d2|Garden of Dreams|M green r4 t1 stun35 d1
+19|Skylance Dive|P150 white r3|Valkyrie's Descent|P white r4 t1 atk15 d2
+20|Severe Sermon|M160 white r3 weak15 d2|Verdict of Heaven|M white r4 t1 stun30 d1
+21|Lion's Courage|P145 r1 atk10 d2|Knight of the Lion|P fire r2 t1 atk20 d3
+22|Shield Bash|P135 r1 stun30 d1|Fortress Crash|P r1 a1 stun40 def15 d2
+23|Quiet Prayer|S r3 heal35 cure|Sanctuary Bell|S r3 t2 heal50 cure def20 d2
+24|Swift Thrust|P140 r2 nocounter|Falcon Spiral|P green r3 l3 agi20 d2
+25|Blessed Armor|S r3 def30 ward20 d3|Pillar of Faith|M white r3 t1 def25 ward25 d2
+26|Iron Meditation|P145 white r1 def15 d2|Diamond Mandala|P white r2 a1 def25 ward20 d2
+27|Tiger Palm|P150 r1 stun20 d1|Raging Tiger Dance|P fire r2 a1 stun30 d1
+28|Pathfinder Shot|P130 r4 vuln15 d2|Eagle Eye Volley|P r5 t1 vuln20 d2
+29|Shogun's Resolve|P160 r1 exec20|Thousand Autumns|P fire r2 a1 exec30
+30|Line Breaker|P145 r2 l2|Cavalry Thunder|P green r3 l3 stun25 d1
+31|Stubborn Strike|P155 r1 drain15|Never Yield|P r2 drain35 def15 d2
+32|Guardian's Cut|P140 r1 def15 d2|Oath of the Wall|P white r2 def30 ward15 d3
+33|Boulder Toss|P145 r3|Earthquake Fist|P green r2 a2 stun20 d1
+34|Mirage Kiss|C r3 blind30 d2|Mirage Labyrinth|M black r4 t1 blind30 d3
+35|Loyal Blade|P145 r1 ward20 d2|Silver Crest Charge|P white r3 l3 crit20
+36|Youthful Spirit|P140 r1 atk12 d2|Rising Star Slash|P white r2 atk25 crit20 d2
+37|Watchman's Lance|P140 r2 weak15 d2|Gatekeeper's Wrath|P r3 t1 weak25 d2
+38|Butterfly Waltz|S r3 t1 agi15 step1 d2|Papillon Storm|M green r4 t1 blind25 d2
+39|Blood Axe|P165 r1 drain15|Crimson Harvest|P fire r2 a1 drain25
+40|Star Reading|M160 r3 blind15 d2|Astral Convergence|M r5 t1 mana15
+41|Ancient Curse|C r3 weak20 vuln20 d2|Rite of the Old Wood|M green r4 t1 vuln30 d3
+42|Grapple Slam|P145 r1 stun25 d1|Meteor Suplex|P r1 stun60 pierce40 d1
+43|Sun's Mercy|S r3 t1 heal30 atk10 d2|Solar Crown|M fire r4 t1 heal30
+44|Prism Bolt|M165 r3 burn15|Spectrum Collapse|M r4 t1 burn35
+45|Flash Cut|P150 r1 agi15 d2|Lightning Iai|P green r3 crit35 nocounter
+46|Humble Offering|S r3 heal30 mana5|Miracle of Patience|S r3 t2 heal55 mana10 cure
+47|Song of Rest|S r3 t1 heal25 cure|Lullaby of Stars|M white r4 t1 stun35 d1
+48|Rose Lance|P145 r2 crit20|Rose Tempest|P fire r3 t1 crit25
+49|Gentle Light|S r3 heal40|Angel's Embrace|S r3 t2 heal60 ward25 cure d2
+50|Wandering Psalm|S r3 t1 ward25 d2|Pilgrim's Revelation|M white r3 t1 burn25
+51|Heavy Rampart|P150 r1 def20 d2|Iron Citadel|P r1 a1 def35 d3
+52|Twin Arrows|P145 r4 crit15|Rain of Silver|P white r5 t1 crit20
+53|Wild Katana|P155 r1 crit20|Berserk Moonlight|P black r2 crit40 drain20
+54|Skull Crusher|P165 r1 vuln15 d2|Ruin of Giants|P r1 vuln40 stun30 d2
+55|Village Prayer|S r2 t1 heal25 def10 d2|Harvest Blessing|S r3 t2 heal45 atk15 def15 d3
+56|Snow Bell|S r3 heal30 ward20 d2|Silent Snowfall|M water r4 t1 weak20 d2
+57|Grave Moss|M160 green r3 poison40 d2|Forest of Bones|M black r4 t1 poison60 d3
+58|High Mass|M165 white r3 heal10|Final Absolution|M white r4 t1 heal25 cure
+59|Savage Roar|C r2 t1 weak20 d2|Beast King's Fury|P r2 a1 weak25 crit20 d2
+60|Rising Knee|P145 r1 nocounter|Dragon Gate Throw|P fire r1 stun45 crit25 d1
+61|Fair Judgment|M155 white r3 vuln15 d2|Scales of Truth|M white r4 dispel vuln30 d3
+62|Penitent Hammer|M150 white r2 stun20 d1|Hammer of Saints|M white r3 a2 stun25 d1
+63|Oak Ward|S r3 def25 heal15 d2|Heart of the Forest|S r3 t2 heal40 def30 cure d3
+64|Lucky Charm|S r3 agi20 heal15 d2|Wheel of Fortune|M r4 t1 crit40
+65|Shadow Stitch|P140 black r2 stun25 d1|Thousand Shadows|P black r3 t1 nocounter crit25
+66|Root Snare|C r3 stun45 d1|World Tree Bind|M green r4 t1 stun40 d1
+67|Rune Overload|M175 r3 crit15|Forbidden Script|M black r4 burn40 exec30
+68|Brave Swing|P145 r1 heal8|Hero in the Making|P white r2 heal25 atk20 d2
+69|Ember Spark|M150 fire r3|First Inferno|M fire r4 t1 vuln15 d2
+70|Steady Guard|P140 r1 def12 d2|Shieldwall Charge|P r2 l2 def25 d2
+71|Bear Hug|P150 r1 weak15 d2|Grizzly Avalanche|P water r1 a1 weak30 d2
+72|Hunter's Mark|C r4 vuln30 d3|Hunt of the Moon|P black r4 exec40 crit20
+73|Flame Whip|M155 fire r3 weak10 d2|Scarlet Serpent|M fire r4 l4 poison30 d2
+74|Healing Rain|S r3 t1 heal30|Rainbow Fountain|S r4 t2 heal50 mana15 d2
+75|Bright Ribbon|S r3 t1 agi12 ward15 d2|Ribbon of Miracles|S r4 t2 heal40 agi20 step1 d3
+76|Piercing Gale|P140 green r2 pierce30|Cyclone Lancer|P green r3 l3 pierce50
+77|Double Edge|P160 r1 crit10|Cross of Valor|P white r2 crit30 atk15 d2
+78|Chakra Release|S r1 t1 heal25 atk12 d2|Inner Sun Fist|P fire r1 heal25 crit30
+79|Velvet Hex|C r3 t1 vuln20 d2|Queen of Thorns|M black r4 t1 drain25 poison30 d2
+80|Skipping Stone|P125 r4 stun20 d1|Festival of Arrows|P fire r5 t1 stun20 d1
+81|Candle Dance|M155 fire r3 blind15 d2|Thousand Candles|M fire r4 t2
+82|Lava Seed|M160 fire r3 vuln15 d2|Volcano Heart|M fire r3 a2 vuln25 d2
+83|Smoke Screen|C r3 t1 blind25 d2|Ashen Horizon|M fire r4 t1 blind30 d2
+84|Feather Shot|P135 r4 agi12 d2|Wings of Artemis|P white r5 agi25 crit30 d2
+85|Tidal Lance|M160 water r3 l3|Leviathan's Path|M water r4 l4 weak20 d2
+86|Devoted Heart|S r3 heal35 mana8|Vow of Aphelia|S r4 t1 heal60 def30 ward30 cure d3
+87|Stern Doctrine|M160 white r3 weak20 d2|Road to Salvation|M white r4 l4 heal20
+88|Fairy Whisper|S r3 mana20|Elaine's Lullaby|C r4 t2 stun50 weak30 blind20 d2
+89|Amazon Drive|P150 r2 atk10 d2|Spear of the Huntress|P r3 exec35 pierce40
+90|Heartseeker|P145 r4 exec20|Arrow of Longing|P white r6 exec30 crit30
+91|Honest Blow|P150 r1 vuln10 d2|Trial of the Brave|P r2 vuln30 crit25 d3
+92|Red Rosary|M155 fire r3 heal8|Carmine Cathedral|M fire r4 t1 heal20 cure
+93|Ambush|P150 r2 exec20 nocounter|Hunter's Dominion|P green r3 t1 exec25 nocounter
+94|Champion's Fist|P160 r1 weak15 d2|Undefeated Combo|P r1 crit40 stun35 d1
+95|Sword of Youth|P145 r1 agi12 d2|Morning Star Rush|P white r2 agi25 crit25 d2
+96|Saintly Veil|S r3 t1 ward30 heal10 d2|Veil of the Goddess|S r4 t2 ward40 def25 heal30 cure d3
+97|Ice Mirror|M155 water r3 ward15 d2|Mirror of Winter|M water r4 t1 ward30 stun20 d2
+98|Black Banner|P155 black r1 atk12 d2|March of Death|P black r2 t1 atk20 weak15 d2
+99|Vanishing Blade|P145 r2 nocounter crit15|Eclipse Assassin|P black r3 exec45 nocounter
+100|Brawler's Pride|P155 r1 heal8|Knockout Hurricane|P r1 a1 stun35 d1
+101|Mana Siphon|M150 r3 burn25|Arcane Black Hole|M black r4 t1 burn35 weak15 d2
+102|Tiny Miracle|S r4 heal25 agi10 d2|Peryner's Wish|S r5 t2 heal45 mana20 cure
+103|Moonlit Prayer|S r3 heal30 ward15 d2|Moon Goddess Tear|M water r4 t1 heal30
+104|Golden Dawn Cut|P155 white r1 crit15|Aurora Blade|P white r3 l3 crit30
+105|Crescent Spear|P145 r2 crit15 weak10 d2|Eternal Crescent|P water r3 t1 crit25
+106|Temple Strike|P145 white r1 heal10|Hundred Temple Palms|P white r1 crit30 heal20
+107|Dream Prophecy|M155 r3 stun20 d1|Oracle of Twilight|M black r4 t1 stun35 d1
+108|Swamp Miasma|C r3 t1 poison50 weak10 d2|Plague of Neville|M green r4 t2 poison55 d3
+109|Clarence Charge|P145 r2 stun15 d1|Pride of the Realm|P r3 l3 atk20 def15 d2
+110|Mad Bull Rush|P165 r2|Frenzy of Belgar|P fire r1 drain35 crit35
+111|Trapper's Net|C r3 stun35 weak15 d1|Endless Ambush|P green r3 t1 poison40 d2
+112|Death's Whisper|P145 black r5 exec25|Last Bullet of Fate|P black r7 exec50 nocounter
+113|Fallen Honor|P160 black r1 vuln20 d2|Abyssal Round Table|P black r2 a2 drain25 vuln20 d2
