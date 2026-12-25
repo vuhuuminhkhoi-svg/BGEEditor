@@ -1,9 +1,9 @@
-0|Royal Vow|P150 white r2 def10 d2
-1|Queen's Grace|S r3 t2 heal25 cure ward15 d2
-2|White Wolf Fang|P155 water r2 crit20
-3|Rune Cascade|M165 water r3 t1
-4|Imperial Edict|P150 black r2 weak20 d2
-5|Jester's Gambit|P145 fire r2 crit35
+0|Royal Vow|P150 white r2 def10 d2|Excalibur Dawn|P white r3 t1 heal20 atk15 d2
+1|Queen's Grace|S r3 t2 heal25 cure ward15 d2|Leonia Benediction|M white r4 t2 heal30 cure
+2|White Wolf Fang|P155 water r2 crit20|Fenrir Blizzard|P water r3 t1 vuln20 stun25 d2
+3|Rune Cascade|M165 water r3 t1|Grand Rune Tempest|M water r5 t2 burn20
+4|Imperial Edict|P150 black r2 weak20 d2|Emperor's Judgment|P black r3 t1 crit25 weak25 d3
+5|Jester's Gambit|P145 fire r2 crit35|Carnival of Madness|P fire a2 r2 poison45 blind20 d2
 6|Black Knight's Oath|P160 black r2 drain20
 7|Chaos Whisper|M170 black r3 burn20
 8|Wind Arrow|P135 green r4 blind15 d2

@@ -73,6 +73,34 @@ module.exports=t=>{
  r[4]=ram(d);r[18]=ram(a);r[19]=r[20]=100;r[22]=0;run(0x36ed4,0x36edc);
  const main=4000-half(d+42),side=4000-half(near+42);
  assert(main>0&&Math.abs(side-main*.75)<=1,main+' / '+side);assert.equal(half(b+42),1000);
+ // Rune Gauge: starts empty, fills from fighting, caps at 100, pays once.
+ const tops=all.filter(k=>k.Ultimate&&k.Enabled),king=tops.find(k=>k.Owner===0&&!k.Monster);
+ if(king){
+  hero(0);t.runInit();assert.equal(mem[gauge],0);
+  hit();assert.equal(mem[gauge],12,'ruler hit charge'); // 10 plus a quarter
+  r[16]=ram(a);run(0x3a6d0,0x3a6d8);assert.equal(mem[gauge],19,'round charge');
+  for(let i=0;i<12;i++)hit();assert.equal(mem[gauge],100,'cap');
+  // The defender charges as well, by the share of HP it loses.
+  init(1);mem[d]=3;mem[d+40]=1;hit();const small=mem[gauge+1];
+  init(1);mem[d]=3;mem[d+40]=1;set(d+42,200);hit();assert(small>0&&mem[gauge+1]===small);
+  for(const k of tops.filter(k=>damages(k))){
+   owner(k);set(d+60,4000);set(d+42,4000);mem[gauge]=99;go(4);
+   assert(key(32).includes('Rune Gauge not full'),k.Name);assert.equal(word(menu),0);assert.equal(mem[gauge],99);
+  }
+  // A missed Ultimate keeps the gauge, and the hit chance itself is forced.
+  hero(0);mem[gauge]=100;go(4);key(32);confirm();run(r[31]&0x7fffff,0xc5414);assert.equal(mem[gauge],100);
+  const aim=()=>{r[18]=ram(a);r[17]=ram(d);r[4]=ram(a);r[5]=ram(d);r[6]=20;r[2]=0;r[7]=0;run(0x367ac,0x367b4);return r[2];};
+  hero(0);mem[gauge]=100;assert.equal(aim(),20);go(4);key(32);confirm();assert.equal(aim(),255);
+  // Dodges cannot waste it: Sword Master parries normal blows only.
+  for(let i=0;i<30;i++){hero(0);mem[gauge]=100;mem[d+41]=117;set(d+42,3000);set(d+60,3000);write(0x205ff0,i*7919);go(4);key(32);confirm();
+   r[4]=ram(d);r[18]=ram(a);r[19]=r[20]=100;r[22]=0;run(0x36ed4,0x36edc);assert(half(d+42)<3000);assert.equal(mem[gauge],0);}
+  // Knights below level 10 have no Ultimate row. Rulers always do.
+  hero(0,1);write(phase,0);write(0xa6b84,ram(a));assert(key(0).includes(king.Name));
+  console.log(`Rune Gauge: ${tops.length} Ultimates, charge, cap, lock, miss and sure hit OK`);
+ }
+ const common=tops.find(k=>k.Owner===6&&!k.Monster);
+ if(common){hero(6,9);write(phase,0);write(0xa6b84,ram(a));assert(!key(0).includes(common.Name));
+  hero(6,10);write(phase,0);write(0xa6b84,ram(a));assert(key(0).includes(common.Name));}
  console.log(`Arts: ${hurt} damage, ${helped} support or curse, class changes, cost, cancel, miss and splash OK`);
  return {all,hero,owner,go,use,at,slot,state,gauge,damages,kinds};
 };

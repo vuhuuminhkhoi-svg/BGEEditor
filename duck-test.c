@@ -125,6 +125,13 @@ void test(void){
   if(h(A+44)>=500&&h(art))fail(800+id);
  }
  msg("RISE 114 UNIQUE OK");
+ int tops=0;
+ for(int id=0;id<114;id++){
+  W art=ARTS+56*(114+id);if(!b(art+5))continue;
+  knightUnit(id,0);b(GAUGE)=100;play(art,4,id);tops++;
+  if(b(GAUGE)>=100||h(A+44)<500)fail(960);
+ }
+ msg("RISE KNIGHT ULTIMATES");output('0'+tops/100);output('0'+tops/10%10);output('0'+tops%10);output(10);
  msg("CARD INIT");
  ((void(*)(int))0x800692fc)(0);
  ((void(*)(void))0x8006930c)();
