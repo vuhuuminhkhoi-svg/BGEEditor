@@ -52,6 +52,12 @@ partial class Editor {
         for(int i=0;i<rows.Length;i++){list.SelectedIndex=i;if(info.Text.Length<20)throw new Exception("Art UI");}
         search.Text="zzz";search.Text="Lance";if(list.Items.Count==0)throw new Exception("Art search");
         if(Art.Json(Art.Parse(Art.Json(rows)))!=Art.Json(defs))throw new Exception("Art JSON");
+        // Exactly the monsters without a further evolution own an Ultimate.
+        // 103-111 are story classes outside the evolution trees.
+        var last=Enumerable.Range(44,59).Concat(Enumerable.Range(128,18))
+            .Where(i=>(i>102||Mod.DefaultTargets(i).Length==0)&&!FullRoster.Parents.Contains(i)&&i is not (>=97 and <=101)).ToArray();
+        var owners=rows.Where(a=>a.Monster).Select(a=>a.Owner).Order().ToArray();
+        if(!owners.SequenceEqual(last))throw new Exception("Final tier "+string.Join(",",last.Except(owners).Concat(owners.Except(last))));
         var bad=Art.Parse(Art.Json(rows));bad[0].Range=9;
         try{Art.Validate(bad);throw new Exception("Art range");}catch(InvalidDataException){}
         Console.WriteLine($"Art editor {rows.Count(a=>!a.Ultimate)} unique, {rows.Count(a=>a.Ultimate&&!a.Monster)} knight ultimates, {rows.Count(a=>a.Monster)} monster ultimates OK");

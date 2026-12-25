@@ -106,11 +106,11 @@ void test(void){
  msg("RISE MANUAL 34 DAMAGE 12 SUPPORT OK");
  init(120);b(M+32)=2;
  w(F)=1;b(F+41)=61;b(F+32)=4;h(F+42)=400;h(F+60)=1000;
- frame(0);frame(0x1000);frame(32);frame(0x4000);
+ frame(0);to(2);frame(32);frame(0x4000);
  if(w(MENU+16)!=M)fail(903);
  frame(32);if(h(F+42)!=600)fail(904);
  init(145);w(F)=1;b(F+37)=1;b(F+41)=61;b(F+32)=2;h(F+42)=400;h(F+60)=1000;
- frame(0);frame(0x1000);frame(32);frame(0x4000);frame(32);
+ frame(0);to(2);frame(32);frame(0x4000);frame(32);
  if(b(0x80205000+19*3+10)!=3||b(0x80205000+19+10))fail(905);
  msg("RISE TARGET AOE CANCEL OK");
  init(112);h(A+44)=0;ai();if(h(A+44))fail(906);
@@ -132,6 +132,13 @@ void test(void){
   if(b(GAUGE)>=100||h(A+44)<500)fail(960);
  }
  msg("RISE KNIGHT ULTIMATES");output('0'+tops/100);output('0'+tops/10%10);output('0'+tops%10);output(10);
+ tops=0;
+ for(int id=44;id<146;id++)if(b(0x802a0000+id)){
+  W art=ARTS+56*(227+b(0x802a0000+id));
+  init(id);h(D+60)=h(D+42)=4000;b(GAUGE)=100;play(art,4,id);tops++;
+  if(b(GAUGE)>=100||h(A+44)<500)fail(961);
+ }
+ msg("RISE MONSTER ULTIMATES");output('0'+tops/100);output('0'+tops/10%10);output('0'+tops%10);output(10);
  msg("CARD INIT");
  ((void(*)(int))0x800692fc)(0);
  ((void(*)(void))0x8006930c)();

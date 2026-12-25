@@ -112,3 +112,36 @@
 111|Trapper's Net|C r3 stun35 weak15 d1|Endless Ambush|P green r3 t1 poison40 d2
 112|Death's Whisper|P145 black r5 exec25|Last Bullet of Fate|P black r7 exec50 nocounter
 113|Fallen Honor|P160 black r1 vuln20 d2|Abyssal Round Table|P black r2 a2 drain25 vuln20 d2
+M51|||Seraphic Judgment|M white r3 t1 heal20
+M52|||Wings of Lucifer|M white r4 t2 stun20 d1
+M59|||Succubus Eden|M black r3 t1 drain30 weak20 d2
+M60|||Lilith's Paradise|M black r4 t1 drain30 burn30
+M61|||Crimson Eternity|M black r3 t1 drain40
+M64|||Maelstrom of Kings|M water r3 a2 weak20 d2
+M66|||Scale Phalanx|P water r1 a1 def25 d2
+M78|||Titan's Foot|P green r1 a1 stun35 d1
+M79|||Colossus Hammer|P fire r1 stun50 vuln25 d2
+M82|||Magma Dominion|P fire r2 a2 vuln20 d2
+M84|||Dragon Hoard Curse|P black r3 t1 vuln30 d3
+M85|||Mega Flare|M fire r4 t2
+M88|||Mjolnir Storm|M green r4 t1 stun35 d1
+M89|||Ragnarok Trick|M black r4 t1 blind30 burn25 d2
+M95|||Bronze Colossus Ray|P r3 l3 pierce60
+M102|||King's Venom Tide|P green r2 a1 poison60 atk15 d3
+M128|||Komodo Hellmaw|P green r2 poison80 drain25 d3
+M129|||Labyrinth Collapse|P r1 a2 stun30 d1
+M130|||Thousand Faces|P black r2 dispel weak30 crit25 d2
+M131|||Starfall Volley|P white r6 t1 crit20
+M132|||Thunder Herd|P green r3 l3 atk20 d2
+M133|||Twin Tempest Fang|P green r2 t1 poison50 d3
+M134|||Heaven's Gallop|M white r4 l4 heal30 cure
+M135|||Endless Midnight|M black r3 a2 weak25 blind15 d2
+M136|||Gate of Hades|P fire r2 t1 exec30
+M137|||Emperor's Sting|P green r2 poison90 exec35 d3
+M138|||Devouring Garden|P green r2 a1 drain40 poison30 d2
+M139|||Phoenix Nova|M fire r4 t2 heal25
+M140|||Five Wishes|M r4 t1 burn30 mana10
+M141|||Eight Seas Wrath|M water r3 a2 poison30 d2
+M142|||Midsummer Night|M green r4 t1 stun25 heal20 d1
+M143|||Divine Tempest|M white r4 t1 ward25 def20 d2
+M145|||Abyss of the Sky|M black r4 t2 weak20 d2

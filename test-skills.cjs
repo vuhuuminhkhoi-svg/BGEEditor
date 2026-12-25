@@ -49,6 +49,7 @@ module.exports=(mem,run,r,json,exe,read)=>{
   write(phase,0);write(0xa6b84,ram(a));
   let lines=key(0);assert(word(0xa6754)>ram(0x142000));assert(lines.includes("ACTIVE SKILL"));return lines;
  }
+ const toSupport=()=>{for(let i=0;i<5&&word(menu+12)!==2;i++)key(0x4000);assert.equal(word(menu+12),2);};
  function damage(){
   const lines=open();key(0x4000);key(32);
   assert.equal(word(phase),0xffffffff);assert.equal(word(menu),ram(a));
@@ -84,7 +85,7 @@ module.exports=(mem,run,r,json,exe,read)=>{
   init(id);tick(a);let support=defs.find(s=>s.Id==id&&s.Kind==2);
   assert.equal(half(a+44),500,'passives only on tick');
   if(support){
-   let lines=open();assert(lines.includes(support.Name.slice(0,22)));key(0x1000);key(32);
+   let lines=open();assert(lines.includes(support.Name.slice(0,22)));toSupport();key(32);
    assert.equal(word(phase),8);assert.equal(half(a+44),500);key(64);
    assert.equal(word(phase),7);assert.equal(half(a+44),500);
    key(32);key(32);assert.equal(word(0xa692c),100);assert.equal(word(0xa6994),3);
@@ -126,13 +127,15 @@ module.exports=(mem,run,r,json,exe,read)=>{
   assert(half(d+42)<1000,'native damage '+id);
  }
  console.log('34 OVER2 attack commands, input, glyphs and target dispatch OK');
- for(let id=0;id<112;id++){init(id);write(0xa6b84,ram(a));write(phase,0);key(0,1,0xc49dc);}
+ for(let id=0;id<112;id++){init(id);write(0xa6b84,ram(a));write(phase,0);
+  // Final-tier monsters open the art menu, everyone else the original list.
+  if(mem[0x2a0000+id]){key(0);assert.equal(word(phase),7);}else key(0,1,0xc49dc);}
  init(112);open();key(32);key(0,1,0xc49dc);assert.equal(hit(),100);
  init(112);open();key(64);assert.equal(word(0xa6834),0xffffffff);assert.equal(hit(),100);
  init(112);set(a+44,10);open();key(0x4000);assert(key(32).includes("Not enough MP"));assert.equal(word(menu),0);
- init(130);mem[d+32]=12;open();key(0x1000);assert(key(32).includes('No target'));
+ init(130);mem[d+32]=12;open();toSupport();assert(key(32).includes('No target'));
  assert.equal(word(phase),7);assert.equal(half(a+44),500);
- init(120);set(a+44,1);open();key(0x1000);assert(key(32).includes('Not enough MP'));
+ init(120);set(a+44,1);open();toSupport();assert(key(32).includes('Not enough MP'));
  assert.equal(word(phase),7);assert.equal(half(a+44),1);
  init(112);damage();run(0xc5384,0xc48d4);assert.equal(word(menu),0);
  init(112);damage();assert.equal(hit(),100);assert.equal(half(a+44),500);
@@ -196,11 +199,11 @@ module.exports=(mem,run,r,json,exe,read)=>{
   let u=b+96;mem[u]=1;mem[u+41]=id;mem[u+37]=side;mem[u+32]=x;set(u+42,400);set(u+60,1000);return u;
  }
  init(120);mem[b+32]=2;let far=addUnit(61,0,4);
- open();key(0x1000);let labels=key(32);assert(labels.includes("Hits"));
+ open();toSupport();let labels=key(32);assert(labels.includes("Hits"));
  assert.equal(word(menu+16),ram(a));key(0x4000);assert.equal(word(menu+16),ram(b));key(32);
  assert.equal(half(far+42),600);
  init(145);let other=addUnit(61,1,2);
- open();key(0x1000);key(32);key(0x4000);assert.equal(word(menu+16),ram(other));key(32);
+ open();toSupport();key(32);key(0x4000);assert.equal(word(menu+16),ram(other));key(32);
  assert.equal(mem[0x205000+19*3+10],3);assert.equal(mem[0x205000+19+10],0);
  init(120);damage();mem[0xe7c55]=1;mem[0xe7c56]=0;
  write(0xa6ab4,0);write(0xa6ab8,0);
