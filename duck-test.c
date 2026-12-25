@@ -111,6 +111,60 @@ static void scene(int cls,int style,int big,int left){
   if(i%32==31)output(10);
  }
 }
+#ifdef BATTLES
+extern void roundOf(W);
+static W dice=12345;
+static int roll(int n){dice=dice*1103515245+12345;return (dice>>16)%n;}
+static void number(int n){char t[10];int k=0;do t[k++]='0'+n%10;while(n/=10);while(k)output(t[--k]);output(' ');}
+static int alive(W u){int hp=(short)h(u+42);return (w(u)&1)&&hp>0;}
+static int away(int n){return n<0?-n:n;}
+#define TEAM 16
+// Two AI teams of knights and monsters fight to the end with the real native
+// attack code. Movement is skipped, the teams simply stand close together.
+static int war(int no){
+ int ults=0,uniques=0,rounds=0,left=0;
+ init(0);
+ for(int i=0;i<TEAM;i++){
+  W u=A+96*i;for(int j=0;j<96;j+=4)w(u+j)=0;
+  int knight=i<6;
+  w(u)=knight?3:1;b(u+37)=i&1;b(u+40)=(no*6+i)%114;
+  b(u+41)=knight?roll(44):no%2?112+roll(34):44+roll(59);
+  h(u+42)=h(u+60)=knight?500:350;h(u+44)=h(u+62)=knight?250:120;
+  b(u+32)=2+(i&1)+roll(2);b(u+33)=i/4;
+  b(u+64)=60+roll(30);b(u+65)=50+roll(30);b(u+66)=50;b(u+67)=5+roll(20);b(u+75)=40+roll(30);
+  b(u+70)=255;b(u+71)=255;b(u+73)=4;
+  ((void(*)(W))(BASE+40))(u);
+ }
+ for(;rounds<60;rounds++){
+  for(int i=0;i<TEAM;i++){
+   W u=A+96*i,t=0;int best=99;
+   if(!alive(u))continue;
+   w(0x800a6b84)=u;roundOf(u);
+   if(!alive(u)||(h(u+4)&1))continue;
+   for(int j=0;j<TEAM;j++){
+    W v=A+96*j;int n=away(b(u+32)-b(v+32))+away(b(u+33)-b(v+33));
+    if(alive(v)&&b(v+37)!=b(u+37)&&n<best){best=n;t=v;}
+   }
+   if(!t)goto over;
+   int g=b(GAUGE+i),mp=h(u+44);
+   W entry=0x80000000|((w(0x8003f904)&0x3ffffff)<<2);
+   ((void(*)(W,W))entry)(u,t);
+   if(g>=100&&b(GAUGE+i)<60)ults++;else if(h(u+44)<mp)uniques++;
+   if(w(MENU+4)||w(MENU+20))fail(970);
+   for(int j=0;j<TEAM;j++){
+    W v=A+96*j;
+    if(b(GAUGE+j)>100)fail(971);
+    if(h(v+44)>h(v+62))fail(972);
+    if((short)h(v+42)>(short)h(v+60))fail(973);
+   }
+  }
+ }
+over:
+ for(int i=0;i<TEAM;i++)left+=alive(A+96*i);
+ msg("WAR no, rounds, ultimates, mp skills, left");number(no);number(rounds);number(ults);number(uniques);number(left);output(10);
+ return ults;
+}
+#endif
 void test(void){
  msg("RISE BOOT");
  if(w(0x8003f904)!=0x0c0a401a||w(0x80015528)!=0x080a4010)fail(900);
@@ -120,6 +174,12 @@ void test(void){
  w(0x80021918)=w(0x800cb42c)=0x03e00008;w(0x8002191c)=w(0x800cb430)=0;
 #ifdef SCENES
  scene(112,0,1,0);scene(112,0,1,35);scene(117,5,1,35);scene(128,3,1,25);scene(113,1,0,12);
+ msg("RISE PASS");return;
+#endif
+#ifdef BATTLES
+ int all=0;
+ for(int i=0;i<19;i++)all+=war(i);
+ if(!all)fail(974);
  msg("RISE PASS");return;
 #endif
  int supports=0;

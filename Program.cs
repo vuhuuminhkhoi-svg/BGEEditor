@@ -32,7 +32,7 @@ partial class Editor:Form
                     fields.Add(p,f);
                     if(Original(p)!=Disc.Read(other,p,f.Word))throw new InvalidDataException($"Hai đĩa khác nhau tại {p:X}");
                 }
-        Text="Brigandine GE   /   Mod Editor 1.1     •     BGE VH";
+        Text="Brigandine GE   /   Mod Editor 1.7     •     BGE VH";
         AutoScaleMode=AutoScaleMode.Dpi; AutoScaleDimensions=new SizeF(96,96);
         Font=new Font("Segoe UI",10);
         Size=new Size(1240,760);MinimumSize=new Size(960,540);
@@ -164,6 +164,7 @@ partial class Editor:Form
                 return 0;
             }
             if(args.Length==2&&args[0]=="--art-sheet"){using var sheet=ArtFrames.Sheet(2);sheet.Save(args[1]);return 0;}
+            if(args.Length==2&&args[0]=="--check-skills"){Console.WriteLine($"Skill JSON {Skill.Parse(File.ReadAllText(args[1])).Length} OK");return 0;}
             if(args.Length==2&&args[0]=="--new-card"){MasteryCard.NewFile(args[1],MasteryCard.Create());return 0;}
             if(args.Length==1&&args[0]=="--ui-test"){ApplicationConfiguration.Initialize();using var app=new Editor(Disc.DefaultDir);app.Smoke();app.PassiveManager(true);return 0;}
             if(args.Length==2&&args[0]=="--skills"){

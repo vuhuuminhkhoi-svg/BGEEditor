@@ -63,6 +63,15 @@ partial class Editor {
             .Where(i=>(i>102||Mod.DefaultTargets(i).Length==0)&&!FullRoster.Parents.Contains(i)&&i is not (>=97 and <=101)).ToArray();
         var owners=rows.Where(a=>a.Monster).Select(a=>a.Owner).Order().ToArray();
         if(!owners.SequenceEqual(last))throw new Exception("Final tier "+string.Join(",",last.Except(owners).Concat(owners.Except(last))));
+        // Balance: equal budgets within a group, and MP that follows the budget.
+        foreach(var a in Art.Defaults()){
+            double points=a.Points(),low,high;
+            if(a.Ultimate&&a.Damage)(low,high)=(Art.Target(a)*.85,Art.Target(a)*1.15);
+            else if(a.Ultimate)(low,high)=(150,500);
+            else (low,high)=(80,a.Owner<Art.Kings?310:260);
+            if(points<low||points>high)throw new Exception($"Balance {a.Name}: {points:0} outside {low:0}-{high:0}");
+            if(!a.Ultimate&&Math.Abs(a.MP-Math.Clamp((points-90)/1.8,15,120))>2.6)throw new Exception($"MP {a.Name}");
+        }
         var bad=Art.Parse(Art.Json(rows));bad[0].Range=9;
         try{Art.Validate(bad);throw new Exception("Art range");}catch(InvalidDataException){}
         Console.WriteLine($"Art editor {rows.Count(a=>!a.Ultimate)} unique, {rows.Count(a=>a.Ultimate&&!a.Monster)} knight ultimates, {rows.Count(a=>a.Monster)} monster ultimates OK");

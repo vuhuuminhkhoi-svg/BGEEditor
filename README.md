@@ -1,6 +1,12 @@
 # BGEEditor
 Based on the idea of the mod Rise of the Darkness for Brigandine GE, this repo is 100% vibe code with Codex
 
+## Rise of Darkness 1.7 · Thử nghiệm
+
+[Unique Skill, Rune Gauge, Ultimate, AI và giới hạn](ULTIMATE17.md) · [Danh sách kỹ năng](Arts.txt)
+
+Mỗi Rune Knight có một Unique và một Ultimate riêng, 33 quái cấp cuối có Ultimate. Có hoạt ảnh và AI biết dùng cả hai. Thẻ Mastery 1.1 dùng tiếp được. Cần RAM 8 MB. Chưa chơi trọn chiến dịch.
+
 ## Rise of Darkness 1.1 · Thử nghiệm
 
 [Class Mastery, Passive Manager và hướng dẫn lưu tiến trình](MASTERY11.md)

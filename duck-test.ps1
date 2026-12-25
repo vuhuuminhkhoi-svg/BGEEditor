@@ -1,7 +1,7 @@
-param([string]$disc,[string]$z=(Resolve-Path ../.tools/zig*/zig.exe).Path,[switch]$scenes)
+param([string]$disc,[string]$z=(Resolve-Path ../.tools/zig*/zig.exe).Path,[switch]$scenes,[switch]$battles)
 $ErrorActionPreference='Stop'
 $env:ZIG_GLOBAL_CACHE_DIR="$PWD/obj/zig"
-$def=if($scenes){'-DSCENES'}else{'-DBATTLE'}
+$def=if($scenes){'-DSCENES'}elseif($battles){'-DBATTLES'}else{'-DCARDS'}
 foreach($f in 'duck-test.S','duck-test.c'){
  & $z clang -target mipsel-none-elf -march=mips1 -msoft-float -mno-abicalls -fno-pic -G0 -mno-check-zero-division -Os -fno-builtin -ffreestanding $def -Wall -c $f -o "obj/$f.o"
  if($LASTEXITCODE){throw $f}

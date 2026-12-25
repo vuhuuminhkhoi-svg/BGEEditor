@@ -69,3 +69,19 @@ li $8,512
 .word 0x48c8d000 # ctc2 $8,$26
 jr $ra
 nop
+
+# roundOf(unit): the per-turn hook expects the unit in s0.
+.globl roundOf
+roundOf:
+addiu $sp,$sp,-24
+sw $ra,20($sp)
+sw $16,16($sp)
+move $16,$4
+lui $9,0x8029
+ori $9,$9,0x20
+jalr $9
+nop
+lw $ra,20($sp)
+lw $16,16($sp)
+jr $ra
+addiu $sp,$sp,24

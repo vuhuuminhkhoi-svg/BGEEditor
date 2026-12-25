@@ -1,7 +1,7 @@
 partial class Editor {
     void SkillEditor(bool smoke=false){
         Skill[] defs=Skill.Defaults(),rows=defs.ToArray();Art[] arts=Art.Defaults();
-        using Form win=new(){Text="Skill Editor 1.2  •  Rise of Darkness",Font=Font,BackColor=BackColor,ForeColor=ForeColor,
+        using Form win=new(){Text="Skill Editor 1.7  •  Rise of Darkness",Font=Font,BackColor=BackColor,ForeColor=ForeColor,
             ClientSize=new(976,638),AutoScroll=true,StartPosition=FormStartPosition.CenterParent,AutoScaleMode=AutoScaleMode.Dpi,AutoScaleDimensions=new(96,96)};
         T Add<T>(T c,int x,int y,int w,int h) where T:Control{c.SetBounds(x,y,w,h);win.Controls.Add(c);return c;}
         Label L(string s,int x,int y,int w=125,int h=26)=>Add(new Label{Text=s},x,y,w,h);
