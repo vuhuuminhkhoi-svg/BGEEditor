@@ -91,14 +91,15 @@ static class Docs {
     static readonly string[] Styles=["Holy","Dark","Flame","Frost","Thunder","Blade","Star","Life"];
     static readonly string[] Files=["holy","dark","flame","frost","thunder","blade","star","life"];
 
-    static Bitmap Strip(int count,int side,Color back,Action<Graphics,int,Rectangle> paint){
-        Bitmap bmp=new(count*side,side,PixelFormat.Format32bppArgb);
+    static Bitmap Strip(int count,int side,Color back,Action<Graphics,int,Rectangle> paint,int high=0){
+        if(high==0)high=side;
+        Bitmap bmp=new(count*side,high,PixelFormat.Format32bppArgb);
         using var g=Graphics.FromImage(bmp);
         g.Clear(back);g.InterpolationMode=InterpolationMode.NearestNeighbor;g.PixelOffsetMode=PixelOffsetMode.Half;
-        for(int i=0;i<count;i++)paint(g,i,new(i*side,0,side,side));
+        for(int i=0;i<count;i++)paint(g,i,new(i*side,0,side,high));
         return bmp;
     }
-    static void Sprite(Graphics g,Sprites32.Frame f,Rectangle r){using var b=f.Preview();g.DrawImage(b,r,0,0,32,32,GraphicsUnit.Pixel);}
+    static void Sprite(Graphics g,Sprites32.Frame f,Rectangle r,int scale){using var b=f.Cell(r.Width/scale,r.Height/scale);g.DrawImage(b,r,0,0,b.Width,b.Height,GraphicsUnit.Pixel);}
     static void Save(string path,Bitmap bmp){using(bmp)bmp.Save(path,ImageFormat.Png);}
 
     static void Pictures(string dir,Skill[] skills){
@@ -107,10 +108,10 @@ static class Docs {
         int[] poses=[1,2,3,5,7];
         for(int i=0;i<34;i++){
             int n=i;
-            Save(Path.Combine(dir,$"class-{112+i}.png"),Strip(1,128,Color.Transparent,(g,_,r)=>Sprite(g,Sprites32.Frames[8*n],r)));
-            Save(Path.Combine(dir,$"class-{112+i}-poses.png"),Strip(5,64,Color.Transparent,(g,k,r)=>Sprite(g,Sprites32.Frames[8*n+poses[k]],r)));
+            Save(Path.Combine(dir,$"class-{112+i}.png"),Strip(1,160,Color.Transparent,(g,_,r)=>Sprite(g,Sprites32.Frames[8*n],r,4)));
+            Save(Path.Combine(dir,$"class-{112+i}-poses.png"),Strip(5,112,Color.Transparent,(g,k,r)=>Sprite(g,Sprites32.Frames[8*n+poses[k]],r,2),88));
         }
-        foreach(var s in skills)Save(Path.Combine(dir,$"skill-{s.Id}-{s.Kind}.png"),Strip(3,64,night,(g,k,r)=>Sprite(g,s.Frame(k),r)));
+        foreach(var s in skills)Save(Path.Combine(dir,$"skill-{s.Id}-{s.Kind}.png"),Strip(3,112,night,(g,k,r)=>Sprite(g,s.Frame(k),r,2),88));
         for(int s=0;s<8;s++){
             int n=s;
             Save(Path.Combine(dir,$"unique-{Files[s]}.png"),Strip(3,64,night,(g,k,r)=>ArtFrames.Draw(g,n,6+k,r)));
@@ -147,7 +148,7 @@ static class Docs {
             for(int i=from;i<to;i++){
                 int id=112+i,t=Independent.Templates[i];string name=Independent.Names[i];
                 L($"#### {name}");L();
-                L($"{Img($"class-{id}",name,96)} {Img($"class-{id}-poses",$"{name}: lấy đà, ra đòn, bước, trúng đòn, gục",320)}");L();
+                L($"{Img($"class-{id}",name,96)} {Img($"class-{id}-poses",$"{name}: lấy đà, ra đòn, bước, trúng đòn, gục",560)}");L();
                 var next=Enumerable.Range(0,34).Where(j=>FullRoster.Parents[j]==id).Select(j=>$"{Independent.Names[j]} (cấp {FullRoster.Level(j)})").ToArray();
                 L($"ID {id} · lên từ **{From(i)}** ở cấp **{FullRoster.Level(i)}** · {(next.Length>0?"lên tiếp "+string.Join(", ",next):"class cuối")}  ");
                 L($"Di chuyển {Stat(t,0)} · DEF {Math.Min(255,Stat(t,1)+10)} · HP +{Stat(t,2)} · MP +{Stat(t,3)} · mẫu {Class(t)}"+(i<16?"  ":""));
@@ -155,7 +156,7 @@ static class Docs {
                 L();
                 L($"| Hiệu&nbsp;ứng{Wide} | Skill | Loại | MP | Tác dụng |");L("|---|---|---|---|---|");
                 foreach(var k in skills.Where(k=>k.Id==id))
-                    L($"| {Img($"skill-{id}-{k.Kind}",k.Name,144)} | **{k.Name}** | {(k.Kind==0?"Nội tại":k.Kind==2?"Support":k.Magic?"Active, phép":"Active, vật lý")} | {(k.Kind==0?"–":k.MP)} | {Note(k)} |");
+                    L($"| {Img($"skill-{id}-{k.Kind}",k.Name,168)} | **{k.Name}** | {(k.Kind==0?"Nội tại":k.Kind==2?"Support":k.Magic?"Active, phép":"Active, vật lý")} | {(k.Kind==0?"–":k.MP)} | {Note(k)} |");
                 var top=arts.FirstOrDefault(a=>a.Monster&&a.Owner==id);
                 if(top!=null)L($"| {Img("ultimate-"+Files[top.Style],top.Name,144)} | **{top.Name}** | Ultimate | 100% gauge | {Effect(top)} |");
                 L();

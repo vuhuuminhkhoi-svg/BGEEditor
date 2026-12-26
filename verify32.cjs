@@ -4,6 +4,7 @@ function read(lba,n){
  assert.equal(fs.readSync(file,b,0,b.length,lba*2352),b.length);
  return Buffer.concat(Array.from({length:n},(_,i)=>b.subarray(i*2352+24,i*2352+2072)));
 }
+const pose=require("./test-pose.cjs");
 const dir=read(22,1),exe=read(dir.readUInt32LE(650),dir.readUInt32LE(658)/2048);
 assert.equal(exe.length,exe.readUInt32LE(28)+2048);
 assert.equal(exe.readUInt32LE(16),0x800a6800);
@@ -92,27 +93,26 @@ for(const size of [2,8]){
  for(let i=0;i<34;i++){
   const id=112+i,rec=base+id*48,m=ptr(rec+32),addr=ptr(rec+36);
   assert.equal(m,0x201000+i*512);
-  assert.equal(addr,0x208000+i*64);
-  assert.equal(ptr(ptr(m)),addr+24);assert.equal(ptr(ptr(m)+8),addr+32);
-  assert.equal(ptr(ptr(m+12)),addr);assert.equal(ptr(ptr(m+24)),addr+8);
+  assert.equal(addr,0x29e000+i*128);
+  assert.equal(ptr(ptr(m)),addr+48);assert.equal(ptr(ptr(m)+8),addr+64);
+  assert.equal(ptr(ptr(m+12)),addr);assert.equal(ptr(ptr(m+24)),addr+16);
   assert.equal(draw(id,120,120,0),0x50000);
-  assert.equal(draw(id,80,120,32768),addr+40);
-  for(let k=0;k<20;k++)assert.equal(draw(id,0,80,32768),addr+(k<5?40:k<16?48:56));
+  assert.equal(draw(id,80,120,32768),addr+80);
+  for(let k=0;k<20;k++)assert.equal(draw(id,0,80,32768),addr+(k<5?80:k<16?96:112));
   for(let j=0;j<8;j++){
-   let frame=addr+j*8;
-   assert.equal(mem.readUInt16LE(frame+4),0x2020);
+   let frame=addr+j*16;const source=0x210000+(i*8+j)*1024;pose(mem,frame,source);
    for(let h of [0x1e7e8,0x1ea94,0x1ee64]){
+    // The first part only links its polygon, the second brings the texture.
     r[3]=0x00112233;r[5]=0x110000;r[h===0x1ee64?15:20]=0x80000000+frame+7;
+    run(h,h+8);assert.equal(mem.readUInt32LE(0x110070),0x112233);
+    r[3]=0x00112233;r[5]=0x110000;r[h===0x1ee64?15:20]=0x80000000+frame+15;
     run(h,h+8);
     let p=ptr(0x110070);
     assert(p>=0x300000&&p<0x400000);
-    assert.equal(mem.readUInt32LE(p),0x8f112233);
-    assert.equal(mem.readUInt32LE(p+4),0xa0000000);
-    assert.equal(mem.readUInt32LE(p+48),0xa0000000);
-    assert.equal(mem.readUInt32LE(p+572),0x01000000);
-    const source=0x210000+(i*8+j)*1024;
-    assert(mem.subarray(p+4,p+576).equals(mem.subarray(source,source+572)));
-    frames.add(mem.subarray(p+60,p+572).toString("hex"));
+    const words=mem[source];
+    assert.equal(mem.readUInt32LE(p),(words*0x1000000+0x112233)>>>0);
+    assert(mem.subarray(p+4,p+4+4*words).equals(mem.subarray(source,source+4*words)));
+    frames.add(mem.subarray(p+60,p+4*words).toString("hex"));
    }
   }
  }

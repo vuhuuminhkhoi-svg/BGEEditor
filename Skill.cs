@@ -58,14 +58,18 @@ sealed record Skill(int Index,int Id,int Kind,bool Magic,string Name,int MP,int 
         var source=Sprites32.Frames[8*(Id-112)+pose];
         var tex=(byte[])source.Texels.Clone();var pal=(ushort[])source.Palette.Clone();
         pal[14]=Ink[Color];pal[15]=0x7fff;
-        for(int i=0;i<1024;i++){
+        // The effect is drawn on the 32x32 square at the feet.
+        int wide=source.Width,left=-16-source.X,top=source.Height-32;
+        for(int i=0;i<wide*source.Height;i++){
             int shift=4*(i%2),px=(tex[i/2]>>shift)&15;
             if(px>=14)Set(i,13);
         }
         void Set(int i,int v){int k=4*(i%2);tex[i/2]=(byte)((tex[i/2]&~(15<<k))|v<<k);}
         void Dot(double x,double y,int v=14){
             int a=(int)Math.Round(x),b=(int)Math.Round(y);
-            if(a>=0&&a<32&&b>=0&&b<32)Set(a+b*32,v);
+            if(a<0||a>=32||b<0||b>=32)return;
+            a+=left;b+=top;
+            if(a>=0&&a<wide&&b>=0&&b<source.Height)Set(a+b*wide,v);
         }
         void Line(double x,double y,double a,double b,int v){
             for(int j=0;j<=32;j++)Dot(x+(a-x)*j/32,y+(b-y)*j/32,v);
@@ -99,11 +103,10 @@ sealed record Skill(int Index,int Id,int Kind,bool Magic,string Name,int MP,int 
             // Spirit silhouette during the cast. Orochi represents Tiamat.
             var spirit=Sprites32.Frames[8*(Id==123?16:Id==124?17:29)+(phase==1?2:0)];
             for(int y=0;y<16;y++)for(int x=0;x<16;x++){
-                int n=y*64+x*2;
-                int pixel=spirit.Texels[n/2]&15;
-                if(pixel>0)Set((y+2)*32+x+phase*2,pixel%3==0?15:14);
+                int pixel=spirit[x*spirit.Width/16,y*spirit.Height/16];
+                if(pixel>0)Dot(x+phase*2,y+2,pixel%3==0?15:14);
             }
         }
-        return new(pal,tex);
+        return source with{Palette=pal,Texels=tex};
     }
 }

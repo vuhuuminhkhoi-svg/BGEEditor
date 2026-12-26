@@ -116,7 +116,7 @@ static class ArtFrames {
         using Bitmap canvas=new(64,64);
         using(var back=Graphics.FromImage(canvas)){
             back.Clear(Color.FromArgb(24,34,48));
-            using var unit=Sprites32.Frames[0].Preview();back.DrawImage(unit,16,32,32,32);
+            using var unit=Sprites32.Frames[0].Preview();back.DrawImage(unit,32+Sprites32.Frames[0].X,64+Sprites32.Frames[0].Y);
         }
         for(int k=0;k<(frame<6?4:1);k++){
             var f=All[frame<6?style*24+frame*4+k:Styles*24+style*3+frame-6];

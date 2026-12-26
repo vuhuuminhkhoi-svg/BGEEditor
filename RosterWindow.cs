@@ -1,13 +1,13 @@
 partial class Editor {
     void ShowRoster(bool smoke=false){
-        var pictures=Sprites32.Frames.Select(x=>x.Preview()).ToArray();
+        var pictures=Sprites32.Frames.Select(x=>x.Cell(64,48)).ToArray();
         try{
-        using var window=new Form{Text="Rise of Darkness  /  34 class • 32×32",Font=Font,AutoScaleMode=AutoScaleMode.Dpi,
+        using var window=new Form{Text="Rise of Darkness  /  34 class",Font=Font,AutoScaleMode=AutoScaleMode.Dpi,
             AutoScaleDimensions=new(96,96),StartPosition=FormStartPosition.CenterParent,ClientSize=new(905,616),AutoScroll=true,BackColor=BackColor};
         T Place<T>(T control,int x,int y,int width,int height) where T:Control{
             control.SetBounds(x,y,width,height);window.Controls.Add(control);return control;
         }
-        Place(new Label{Text="RISE OF DARKNESS     /     ID 112 – 145   •   32×32",Font=new Font(Font.FontFamily,16,FontStyle.Bold)},22,16,800,44);
+        Place(new Label{Text="RISE OF DARKNESS     /     ID 112 – 145",Font=new Font(Font.FontFamily,16,FontStyle.Bold)},22,16,800,44);
         var list=Place(new ListBox{IntegralHeight=false,BorderStyle=BorderStyle.None},22,72,278,515);
         var title=Place(new Label{Font=new Font(Font.FontFamily,14,FontStyle.Bold)},325,72,560,38);
         var info=Place(new Label(),325,112,560,52);
@@ -16,8 +16,8 @@ partial class Editor {
         var step=Place(new Label{TextAlign=ContentAlignment.MiddleLeft},664,391,220,36);
         var mode=Place(new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList},444,395,205,34);
         mode.Items.AddRange(Sprites32.Labels);
-        Place(new Label{Text="Xem trước 32×32 từ dữ liệu xuất. Chọn RAM 8 MB trên giả lập để dùng hoạt ảnh mới. RAM 2 MB dùng lại 12×12. Chưa thử trận thật, hãy dùng save riêng.\nXuất từ hai đĩa VH gốc. Không áp dụng chỉnh sửa ở cửa sổ chính."},325,447,555,86);
-        var export=Place(new Button{Text="Xuất 34 class 32×32   •   BIN/CUE",BackColor=Color.Teal,ForeColor=Color.White,FlatStyle=FlatStyle.Flat},325,541,550,46);
+        Place(new Label{Text="Xem trước từ dữ liệu xuất. Chọn RAM 8 MB trên giả lập để dùng hoạt ảnh mới. RAM 2 MB dùng lại 12×12. Chưa thử trận thật, hãy dùng save riêng.\nXuất từ hai đĩa VH gốc. Không áp dụng chỉnh sửa ở cửa sổ chính."},325,447,555,86);
+        var export=Place(new Button{Text="Xuất 34 class   •   BIN/CUE",BackColor=Color.Teal,ForeColor=Color.White,FlatStyle=FlatStyle.Flat},325,541,550,46);
         using var timer=new System.Windows.Forms.Timer();
         int stage=0,modeIndex=1;
         int[] poses=Sprites32.Sequences[1];
@@ -37,14 +37,14 @@ partial class Editor {
         canvas.Paint+=(_,e)=>{
             int i=list.SelectedIndex;if(i<0)return;
             int f=poses[stage],h=canvas.ClientSize.Height,w=canvas.ClientSize.Width;
-            int scale=Math.Max(1,(h-12)/32),span=scale*32;
-            int dx=f==1?2:f==2?-4:f==5?3:0,dy=f==4?-2:0;
-            int x=(w-span)/2+dx*scale;
+            int scale=Math.Max(1,(h-12)/48),span=scale*48;
+            var (dx,dy)=(Sprites32.Shift(f).X,Sprites32.Shift(f).Y);
+            int x=(w-64*scale)/2+dx*scale;
             if(modeIndex==1)x+=(3-2*stage)*scale*4;
             var g=e.Graphics;
             g.InterpolationMode=System.Drawing.Drawing2D.InterpolationMode.NearestNeighbor;
             g.PixelOffsetMode=System.Drawing.Drawing2D.PixelOffsetMode.Half;
-            g.DrawImage(pictures[8*i+f],new Rectangle(x,h-span-6+dy*scale,span,span),0,0,32,32,GraphicsUnit.Pixel);
+            g.DrawImage(pictures[8*i+f],new Rectangle(x,h-span-6+dy*scale,64*scale,span),0,0,64,48,GraphicsUnit.Pixel);
         };
         timer.Tick+=(_,_)=>{stage=(stage+1)%poses.Length;ShowFrame();};
         toggle.Click+=(_,_)=>{timer.Enabled=!timer.Enabled;toggle.Text=timer.Enabled?"Tạm dừng":"Phát tiếp";};
@@ -74,7 +74,7 @@ partial class Editor {
                 string path=await Task.Run(()=>Disc.Export(dir,parent,[],[],all:true,expanded:true));
                 MessageBox.Show(window,$"Đã xuất 34 class tại\n{path}");
             }catch(Exception ex){MessageBox.Show(window,ex.Message);}
-            finally{writing=false;export.Enabled=true;export.Text="Xuất 34 class 32×32   •   BIN/CUE";}
+            finally{writing=false;export.Enabled=true;export.Text="Xuất 34 class   •   BIN/CUE";}
         };
         window.ShowDialog(this);
         }finally{foreach(var image in pictures)image.Dispose();}

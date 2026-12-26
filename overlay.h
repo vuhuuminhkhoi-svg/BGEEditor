@@ -3,6 +3,7 @@
 // untouched unit. Renderer() maps chain entries back to texture packets.
 typedef struct { B b[8]; } Part;
 #define frames ((Part*)0x80208000)
+#define poses ((Part*)0x8029e000)
 #define chain ((Part*)0x80209000)
 #define chainFrame ((H*)0x80209200)
 Part* overlay(Unit*u,Part*d){
@@ -18,8 +19,8 @@ Part* overlay(Unit*u,Part*d){
  }
  for(int i=0;i<n;i++){chain[i]=frames[chainFrame[i]];chain[i].b[7]|=1;}
  for(;n<16;n++,d++){
-  W p=(W)d-(W)frames;
-  chain[n]=*d;chainFrame[n]=p<640*8?p/8:0xffff;
+  W p=(W)d-(W)poses;
+  chain[n]=*d;chainFrame[n]=p<0x2000?0x4000+p/8:0xffff;
   if(!(d->b[7]&1))return chain;
  }
  chain[15].b[7]&=~1;

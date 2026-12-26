@@ -4,7 +4,9 @@ using static Independent;
 // R3000 emitter for the expanded-memory edition. All addresses here are physical.
 static class Battle32 {
     const int Ext=0x200000,Blob=0xa7000,Size=0xe6000;
-    const int Boot=0xa6800, Frames=Ext+0x8000, Motion=Ext+0x1000;
+    const int Boot=0xa6800, Frames=Ext+0x8000, Motion=Ext+0x1000, Draw=Ext+0x700;
+    // Poses 0..271 and the skill frames after them. Each has two parts of 8 bytes, bottom rows first.
+    const int Poses=Ext+0x9e000, Bottom=31;
     const int NewSectors=303+Size/2048;
     public const int OffsetFromEnd=1000;
     static uint Jump(int address)=>0x08000000u|(uint)(address>>2);
@@ -38,7 +40,7 @@ static class Battle32 {
         c.Label("copy");c.Emit(0x8d0b0000,0x25080004,0xad2b0000);
         c.Branch(0x150a0000,"copy",0x25290004);
         for(int j=0;j<3;j++){
-            c.Set(8,0x80000000u+(uint)Hooks[j]);c.Set(9,Jump(Ext+j*0x180));
+            c.Set(8,0x80000000u+(uint)Hooks[j]);c.Set(9,Jump(Draw+j*0x200));
             c.Emit(0xad090000,0xad000004);
         }
         if(skills){
@@ -56,9 +58,9 @@ static class Battle32 {
         // Update only class records 112..145. The unextended pointers remain
         // available in the executable in case the memory probe fails.
         c.Set(8,0x80000000u+FullRoster.Base+112*48);
-        c.Set(9,0x80000000u+Motion);c.Set(10,0x80000000u+Frames);
+        c.Set(9,0x80000000u+Motion);c.Set(10,0x80000000u+Poses);
         c.Emit(0x240b0022,0x240c781b);
-        c.Label("links");c.Emit(0xad090020,0xad0a0024,0xa50c0028,0x25290200,0x254a0040,0x256bffff);
+        c.Label("links");c.Emit(0xad090020,0xad0a0024,0xa50c0028,0x25290200,0x254a0080,0x256bffff);
         c.Branch(0x15600000,"links",0x25080030);
         c.Label("launch");c.Emit(Jump(0x6c4ec),0);
         c.Write(exe,0xf800,2048);
@@ -66,35 +68,48 @@ static class Battle32 {
     // The order table is a linked list. Prepend the texture and palette
     // transfer immediately before the quad that consumes them.
     static void Renderer(byte[] ext,int index){
-        var c=new Code(Ext+index*0x180);
+        var c=new Code(Draw+index*0x200);
         c.Save();
         c.Emit(index==2?0x01e04021u:0x02804021u); // descriptor + 7
         c.Set(9,0x80000000+Frames+7);
-        c.Emit(0x01094023,0x2d093000);
-        c.Branch(0x11200000,"pass");
+        c.Emit(0x01094023);
+        c.Set(9,Poses-Frames);c.Emit(0x01094823,0x2d2a2000); // offset in the pose table
+        c.Branch(0x15400000,"pose",0x2d0a3000);
+        c.Branch(0x11400000,"pass");
         // Entries 512..527 are the chain built by overlay(). A parallel table
-        // names the frame behind each entry, 0xffff for a stock sprite.
+        // names the frame behind each entry, 0x4000 and up for a pose part,
+        // 0xffff for a stock sprite.
         c.Emit(0x2509f000,0x2d2a0080);
         c.Branch(0x11400000,"direct",0x00094882);
-        c.Emit(0x3c0a8021,0x012a4821,0x95299200,0,0x000940c0,0x2d290600);
+        c.Emit(0x3c0a8021,0x012a4821,0x95299200,0,0x000940c0,0x252ac000,0x2d4b0400);
+        c.Branch(0x15600000,"pose",0x000a48c0);
+        c.Emit(0x2d093000);
         c.Branch(0x11200000,"pass");
         c.Label("direct");
-        // Art frames bring their own palette, whatever class is being drawn.
         c.Emit(0x2d091400);
-        c.Branch(0x15200000,"clut");
+        c.Branch(0x15200000,"pass");
+        // Art frames bring their own palette, whatever class is being drawn.
         c.Emit(0x00034a00,0x00094a02,0x3c0a8000,0x012a4825,0x340a781b,0xa52a000e);
-        c.Label("clut");
+        c.Branch(0x10000000,"packet");
+        // Parts of one unit share an order table entry, where the last one added
+        // is drawn first. So the second part carries the texture of both.
+        c.Label("pose");
+        c.Emit(0x312a0008);
+        c.Branch(0x11400000,"pass",0x00094102);
+        c.Emit(0x000840c0);
+        c.Label("packet");
         c.Emit(0x000841c0,0x3c098021,0x01094021); // packet = base + frame * 1024
         c.Emit(0x3c098020,0x8d2a0ffc,0,0x254a0001,0x314a03ff,0xad2a0ffc,0x000a5280,
             0x3c0b8030,0x014b5025,0x01406021);
         // Preserve the original low 24-bit link to the polygon and its OT tag.
-        c.Emit(0x3c0dff00,0x006d7024,0x00037a00,0x000f7a02,0x3c0d8f00,0x01ed7825,
-            0xad4f0000,0x000c6200,0x000c6202,0x018e1825,0x240b008f);
+        // The low byte of the first word is the packet length, which the GPU ignores.
+        c.Emit(0x910b0000,0x3c0dff00,0x006d7024,0x00037a00,0x000f7a02,0x000b6e00,0x01ed7825,
+            0xad4f0000,0x000c6200,0x000c6202,0x018e1825);
         c.Label("words");c.Emit(0x8d0d0000,0x25080004,0xad4d0004,0x256bffff);
         c.Branch(0x15600000,"words",0x254a0004);
         c.Label("pass");c.Restore();
         c.Emit(0xaca30070,Jump(Hooks[index]+8),index==2?0x91e20000u:0x92820000u);
-        c.Write(ext,Ext,0x180);
+        c.Write(ext,Ext,0x200);
     }
     // OVER2 draws a unit with s0 pointing to its live 0x60-byte record.
     static void Reactions(byte[] ext,bool skills){
@@ -102,9 +117,9 @@ static class Battle32 {
         c.Emit(0x92080029,0x9609002a,0x2508ff90,0x2d0a0022);
         c.Branch(0x11400000,"done");
         c.Emit(0x320b1fff,0x3c0c8020,0x016c5821,0x916d6000,0x960e0038,
-            0x00084180,0x3c0c8020,0x358c8000,0x010c4021);
+            0x000841c0,0x3c0c8000|(Poses>>16),0x358c0000|(Poses&0xffff),0x010c4021);
         c.Branch(0x11200000,"death");
-        // One frame per six draws. Frame descriptors 272..511 follow the poses.
+        // One frame per six draws. Skill frames 272..511 follow the poses.
         c.Emit(0x916a6001,0xa1606000);
         c.Branch(0x11400000,"normal");
         c.Emit(0x254affff,0xa16a6001,0x916d6002,0x916e6003);
@@ -113,25 +128,45 @@ static class Battle32 {
         c.Emit(0x25ceffff,0xa16e6002,0xa1606003,0x240f0012,0xa16f6001);
         c.Label("frame");
         c.Emit(0x2d4e000c,0x2d4f0006,
-            0x000d6040,0x018d6021,0x018e6021,0x018f6021,0x000c60c0);
-        c.Set(4,0x80208880);c.Branch(0x10000000,"done",0x008c2021);
+            0x000d6040,0x018d6021,0x018e6021,0x018f6021,0x000c6100);
+        c.Set(4,0x80000000u+Poses+272*16);c.Branch(0x10000000,"done",0x008c2021);
         c.Label("normal");c.Emit(0x8e0a0000,0,0x314a8000);
         c.Branch(0x11400000,"done");
         c.Emit(0x012e502b);
         c.Branch(0x11400000,"done");
         c.Emit(0x920a0048,0,0x2d4a000c);
         c.Branch(0x11400000,"done");
-        c.Branch(0x10000000,"done",0x25040028);
+        c.Branch(0x10000000,"done",0x25040050);
         c.Label("death");
         c.Emit(0x2daa0010);
-        c.Branch(0x11400000,"done",0x25040038);
+        c.Branch(0x11400000,"done",0x25040070);
         c.Emit(0x25ad0001,0xa16d6000,0x2daa0006);
-        c.Branch(0x11400000,"done",0x25040030);
-        c.Emit(0x25040028);
+        c.Branch(0x11400000,"done",0x25040060);
+        c.Emit(0x25040050);
         c.Label("done");c.Restore();
         c.Emit(Jump(skills?Ext+0x90000+19*8:0x1e264),0x02c03821);c.Write(ext,Ext,0x200);
     }
     static void Word(byte[] bytes,int pos,uint value)=>BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(pos),value);
+    // One packet of at most 255 words. CLUT at (432,480), 4bpp texture in the free strip below
+    // the frame buffers at (256,480), page 20. The strip has 32 rows, so taller frames continue beside it.
+    static void Pose(byte[] ext,int n,Sprites32.Frame f,Point shift){
+        int bottom=Math.Min(Bottom,f.Height-4),top=f.Height-bottom,line=f.Width/2;
+        if(f.Width%8!=0||f.Width>64||top>Bottom||f.Width*f.Height>Sprites32.Capacity)throw new InvalidDataException($"Khung {n}: {f.Width}x{f.Height}");
+        int p=0x10000+n*1024,q=p;
+        void Put(uint v){Word(ext,q,v);q+=4;}
+        void Load(int x,int width,int height,ReadOnlySpan<byte> data){
+            Put(0xa0000000);Put((uint)(480<<16|x));Put((uint)(height<<16|width));data.CopyTo(ext.AsSpan(q));q+=data.Length;
+        }
+        Load(432,16,1,System.Runtime.InteropServices.MemoryMarshal.AsBytes<ushort>(f.Palette));
+        Load(256,f.Width/4,bottom,f.Texels.AsSpan(top*line));
+        Load(256+f.Width/4,f.Width/4,top,f.Texels.AsSpan(0,top*line));
+        Put(0x01000000);
+        int words=(q-p)/4;if(words>255)throw new InvalidDataException($"Khung {n}: {words}");
+        ext[p]=(byte)words;
+        int d=Poses-Ext+n*16,x=f.X+shift.X,y=f.Y+shift.Y;
+        byte[] parts=[(byte)x,(byte)(y+top),0,224,(byte)f.Width,(byte)bottom,0,0x69,(byte)x,(byte)y,(byte)f.Width,224,(byte)f.Width,(byte)top,0,0x68];
+        parts.CopyTo(ext,d);
+    }
     static byte[] Extension(Skill[]? skills,Art[]? arts){
         byte[] ext=new byte[Size];
         for(int i=0;i<3;i++)Renderer(ext,i);
@@ -144,31 +179,23 @@ static class Battle32 {
                 int pos=m+64+s*64;
                 int[] sequence=Sprites32.Sequences[s],ticks=Sprites32.Times(i,s);
                 for(int j=0;j<sequence.Length;j++){
-                    Link(pos,0x8000+i*64+8*sequence[j]);Word(ext,pos+4,(uint)ticks[j]);pos+=8;
+                    Link(pos,Poses-Ext+i*128+16*sequence[j]);Word(ext,pos+4,(uint)ticks[j]);pos+=8;
                 }
-                Link(pos+8,0x8000+i*64+(s==4?56:0));Word(ext,pos+12,255);
+                Link(pos+8,Poses-Ext+i*128+(s==4?112:0));Word(ext,pos+12,255);
             }
-            for(int f=0;f<8;f++){
-                int n=8*i+f,p=0x10000+n*1024;
-                var frame=Sprites32.Frames[n];
-                // CLUT at (432,480) and 4bpp texture at (424,480), page 22.
-                Word(ext,p,0xa0000000);Word(ext,p+4,0x01e001b0);Word(ext,p+8,0x00010010);
-                Buffer.BlockCopy(frame.Palette,0,ext,p+12,32);
-                Word(ext,p+44,0xa0000000);Word(ext,p+48,0x01e001a8);Word(ext,p+52,0x00200008);
-                frame.Texels.CopyTo(ext,p+56);Word(ext,p+568,0x01000000);
-                int dx=f==1?2:f==2?-4:f==5?3:0,dy=f==4?-2:0;
-                byte[] desc=[(byte)(dx-16),(byte)(dy-32),160,224,32,32,0,0x6c];
-                desc.CopyTo(ext,0x8000+n*8);
-            }
+            for(int f=0;f<8;f++)Pose(ext,8*i+f,Sprites32.Frames[8*i+f],Sprites32.Shift(f));
         }
         if(skills!=null){
             var code=File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"skills.mips"));
-            if(code.Length is <128 or >0x10000)throw new InvalidDataException("skills.mips");
+            if(code.Length is <128 or >0xe000)throw new InvalidDataException("skills.mips");
             code.CopyTo(ext,0x90000);
             for(int j=0;j<ArtFrames.Count;j++){
                 int n=ArtFrames.First+j,p=0x10000+n*1024;var frame=ArtFrames.All[j];
-                Buffer.BlockCopy(ext,0x10000,ext,p,572);
-                Buffer.BlockCopy(frame.Palette,0,ext,p+12,32);frame.Texels.CopyTo(ext,p+56);
+                // CLUT at (432,480) and 4bpp texture at (424,480), page 22.
+                Word(ext,p,0xa000008f);Word(ext,p+4,0x01e001b0);Word(ext,p+8,0x00010010);
+                Buffer.BlockCopy(frame.Palette,0,ext,p+12,32);
+                Word(ext,p+44,0xa0000000);Word(ext,p+48,0x01e001a8);Word(ext,p+52,0x00200008);
+                frame.Texels.CopyTo(ext,p+56);Word(ext,p+568,0x01000000);
                 ArtFrames.Descriptor(j).CopyTo(ext,0x8000+n*8);
             }
             Skill.Validate(skills);Art.Write(ext,0xa0000,arts??Art.Defaults());
@@ -179,14 +206,7 @@ static class Battle32 {
                 Word(ext,pos+4,(uint)(s.MP|s.Turns<<16|s.Index<<24));
                 Word(ext,pos+8,(uint)((s.Enabled?1:0)|(s.Magic?256:0)));
                 System.Text.Encoding.ASCII.GetBytes(s.Name).CopyTo(ext,0xe500+s.Index*32);
-                for(int j=0;j<3;j++){
-                    int n=272+s.Index*3+j,p=0x10000+n*1024;
-                    var frame=s.Frame(j);
-                    Buffer.BlockCopy(ext,0x10000,ext,p,572);
-                    Buffer.BlockCopy(frame.Palette,0,ext,p+12,32);
-                    frame.Texels.CopyTo(ext,p+56);
-                    Buffer.BlockCopy(ext,0x8000,ext,0x8000+n*8,8);
-                }
+                for(int j=0;j<3;j++)Pose(ext,272+s.Index*3+j,s.Frame(j),Point.Empty);
             }
         }
         return ext;

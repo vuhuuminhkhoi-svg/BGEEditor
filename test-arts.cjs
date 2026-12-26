@@ -127,8 +127,8 @@ module.exports=t=>{
   console.log('Art AI: hold, commander, crowd, finish, gauge, MP, heal and '+all.length+' arts OK');
  }
  // Effect overlay: chain in front of the unit, for stock and expanded classes.
- const frames=0x208000,chainAt=0x209000;
- for(const [cls,sprite] of [[0,0x150000],[5,0x150000],[112,frames+8*3],[145,frames+33*64]])for(const k of [all[0],tops[0]]){
+ const frames=0x208000,chainAt=0x209000,poses=0x29e000;
+ for(const [cls,sprite] of [[0,0x150000],[5,0x150000],[112,poses+16*3],[145,poses+33*128]])for(const k of [all[0],tops[0]]){
   init(cls);const f=fx(a);
   mem.fill(0,0x150000,0x150020);mem.set([1,2,3,4,16,24,0,1],0x150000);mem.set([5,6,7,8,16,24,0,0x40],0x150008); // two parts
   write(a+24,ram(sprite));mem.writeUInt32LE(ram(sprite),a+24);
@@ -141,23 +141,23 @@ module.exports=t=>{
    list.forEach((v,j)=>{const big=k.Ultimate;
     assert(big?v>=640&&v<832:v>=832&&v<856);
     assert.deepEqual([...mem.subarray(chainAt+8*j,chainAt+8*j+7)],[...mem.subarray(frames+8*v,frames+8*v+7)]);assert(mem[chainAt+8*j+7]&1);});
-   const parts=cls<112?2:1;
+   const parts=2;
    for(let j=0;j<parts;j++){
     assert.deepEqual([...mem.subarray(chainAt+8*(n+j),chainAt+8*(n+j)+8)],[...mem.subarray(sprite+8*j,sprite+8*j+8)]);
-    assert.equal(half(0x209200+2*(n+j)),cls<112?0xffff:(sprite-frames)/8);
+    assert.equal(half(0x209200+2*(n+j)),cls<112?0xffff:0x4000+(sprite-poses)/8+j);
    }
    assert.equal(mem[chainAt+8*(n+parts-1)+7]&1,0);
   }
   assert.equal(seen.size,k.Ultimate?6:3);assert.equal(draw(),sprite);
   // Each chain entry must upload its own texture and take the art palette.
   mem[f+4]=5;draw();
-  for(let j=0;j<=n;j++)for(const [site,reg] of [[0x1e7e8,20],[0x1ea94,20],[0x1ee64,15]]){
+  for(let j=0;j<n+2;j++)for(const [site,reg] of [[0x1e7e8,20],[0x1ea94,20],[0x1ee64,15]]){
    write(0x140070,0);set(0x11223e-0x112230+0x112230,0x1234);set(0x11223e,0x1234);
    r[3]=0x00112230;r[5]=0x140000;r[reg]=ram(chainAt+8*j+7);run(site,site+8);
    const idx=half(0x209200+2*j),link=word(0x140070)&0x1fffffff;
-   if(idx===0xffff){assert.equal(link,0x112230);assert.equal(half(0x11223e),0x1234);continue;}
-   const src=0x210000+1024*idx;assert(mem.subarray(link%0x800000+4,link%0x800000+572).equals(mem.subarray(src,src+568)));
-   assert.equal(half(0x11223e),idx>=640?0x781b:0x1234);
+   if(idx===0xffff||idx>=0x4000&&idx%2===0){assert.equal(link,0x112230);assert.equal(half(0x11223e),0x1234);continue;}
+   const pose=idx>=0x4000,src=0x210000+1024*(pose?(idx-0x4000)>>1:idx);assert(mem.subarray(link%0x800000+4,link%0x800000+4+4*mem[src]).equals(mem.subarray(src,src+4*mem[src])));
+   assert.equal(half(0x11223e),pose?0x1234:0x781b);
   }
  }
  console.log('Overlay: 4 classes, big and small effects, delay, chain, textures and palettes OK');

@@ -9,12 +9,13 @@ module.exports=(mem,run,r,json,exe,read)=>{
   const p=records+((s.Id-112)*3+s.Kind)*12;
   assert.deepEqual([half(p),half(p+2),half(p+4),mem[p+6],mem[p+7],mem[p+8],mem[p+9]],[s.Power,s.Extra,s.MP,s.Turns,s.Index,+s.Enabled,+s.Magic]);
   for(let j=0;j<3;j++){
-   let f=272+s.Index*3+j,src=0x210000+1024*f;
-   hashes.add(mem.subarray(src+12,src+568).toString('hex'));
-   r[3]=0x00112233;r[5]=0x140000;r[20]=ram(0x208007+8*f);
+   let f=272+s.Index*3+j,src=0x210000+1024*f,part=0x29e000+16*f;
+   require('./test-pose.cjs')(mem,part,src);
+   hashes.add(mem.subarray(src+12,src+4*mem[src]).toString('hex'));
+   r[3]=0x00112233;r[5]=0x140000;r[20]=ram(part+15);
    run(0x1e7e8,0x1e7f0);
    let dst=word(0x140070)&0xffffff;
-   assert(mem.subarray(dst+4,dst+576).equals(mem.subarray(src,src+572)));
+   assert(mem.subarray(dst+4,dst+4+4*mem[src]).equals(mem.subarray(src,src+4*mem[src])));
   }
  }
  console.log(hashes.size,'unique FX frames');
@@ -79,7 +80,7 @@ module.exports=(mem,run,r,json,exe,read)=>{
   r[16]=ram(a);
   for(let f=0;f<18;f++){
    run(0xcd864,0x1e264);
-   assert.equal(r[4]>>>0,ram(0x208880+24*k.Index+8*Math.floor(f/6)),id+' frame '+f);
+   assert.equal(r[4]>>>0,ram(0x29e000+16*(272+3*k.Index+Math.floor(f/6))),id+' frame '+f);
   }
   init(id);set(a+44,0);hit();assert.equal(half(a+44),0);
   init(id);tick(a);let support=defs.find(s=>s.Id==id&&s.Kind==2);

@@ -12,7 +12,7 @@ Mở Preview.html trong trình duyệt để xem 272 khung được giải mã t
 
 ID 112–145 có 8 tư thế riêng mỗi class, gồm đứng, lấy đà, ra đòn, hai bước di chuyển, trúng đòn, ngã và nằm xuống. Khi HP về 0, mã vẽ thử chuyển từ trúng đòn sang ngã rồi nằm cho đến lúc game xóa đơn vị. Hướng khác dùng chung bộ khung. Tốc độ trong trình xem mang tính minh họa.
 
-Bản 8 MB nạp từng khung 32×32 cùng bảng 16 màu vào vùng trống trước khi vẽ. Bản ghi 112 class gốc và hình gốc giữ nguyên. Bản mod thay đổi cấu trúc đĩa bản sao, mã khởi động và mã vẽ dùng chung. Đã kiểm tra tĩnh và mô phỏng riêng mã MIPS, chưa thử khởi động BIOS hoặc trận thực tế trên giả lập. Việc chọn động tác, thời điểm chết, vùng nhớ và tải đồ họa có thể khác khi chơi. Chưa có xác nhận tương thích PSP/PBP hay máy PS1 thật.
+Bản 8 MB nạp từng khung cùng bảng 16 màu vào vùng trống trước khi vẽ. Từ bản 1.7.2 khung không còn cố định 32×32: rộng tới 64, cao tới 48, tối đa 1896 điểm ảnh, chia thành hai phần và đặt ở dải trống dưới vùng hiển thị của VRAM (256,480). Bản ghi 112 class gốc và hình gốc giữ nguyên. Bản mod thay đổi cấu trúc đĩa bản sao, mã khởi động và mã vẽ dùng chung. Đã kiểm tra tĩnh và mô phỏng riêng mã MIPS, chưa thử khởi động BIOS hoặc trận thực tế trên giả lập. Việc chọn động tác, thời điểm chết, vùng nhớ và tải đồ họa có thể khác khi chơi. Chưa có xác nhận tương thích PSP/PBP hay máy PS1 thật.
 
 ## Kiểm tra kỹ thuật
 

@@ -1,4 +1,4 @@
-# BGEEditor · Rise of Darkness 1.7.1
+# BGEEditor · Rise of Darkness 1.7.2
 
 Editor WinForms và bản mod cho Brigandine Grand Edition Việt hóa (PS1). Based on the idea of the mod Rise of the Darkness for Brigandine GE, this repo is 100% vibe code with Codex.
 
@@ -9,7 +9,7 @@ Editor WinForms và bản mod cho Brigandine Grand Edition Việt hóa (PS1). Ba
 | Phần | Nội dung |
 |---|---|
 | Class | 34 class mới (ID 112–145): 16 cho tướng, 18 cho quái, mở bằng cách lên cấp. 112 class gốc giữ nguyên |
-| Hình ảnh | 8 tư thế 32×32 cho mỗi class mới, 8 kiểu hiệu ứng kỹ năng |
+| Hình ảnh | 8 tư thế cho mỗi class mới, to bằng hình gốc, 8 kiểu hiệu ứng kỹ năng |
 | Skill class | 34 nội tại, 34 đòn sát thương, 12 phép hỗ trợ |
 | Unique Skill | 114 kỹ năng, mỗi Rune Knight một kỹ năng, không đổi khi chuyển class |
 | Rune Gauge và Ultimate | 114 Ultimate của tướng và 33 của quái cấp cuối, cần đầy 100% gauge |
@@ -69,6 +69,7 @@ Chi tiết: [Unique, gauge, Ultimate và AI](ULTIMATE17.md) · [Class Mastery v�
 | 1.6 | Hoạt ảnh Unique, Ultimate và AI chọn đòn tốt hơn |
 | 1.7 | Kiểm tra cân bằng, trận AI tự đánh, tương thích thẻ cũ |
 | 1.7.1 | Sửa lỗi tướng class mới bị biến thành quái, phóng to hình class mới, thêm save thử class |
+| 1.7.2 | Quái lớn to bằng quái gốc, nhân vật không còn bị thu nhỏ khi ra đòn |
 
 Thẻ Mastery của bản 1.0 và 1.1 cùng Rise-80.skills.json của bản 1.1 dùng tiếp được.
 
@@ -136,7 +137,7 @@ Số liệu là giá trị mặc định, có thể đổi trong Skill Editor. H
 
 #### Royal Knight
 
-<img src="docs/img/class-112.png" alt="Royal Knight" width="96"> <img src="docs/img/class-112-poses.png" alt="Royal Knight: lấy đà, ra đòn, bước, trúng đòn, gục" width="320">
+<img src="docs/img/class-112.png" alt="Royal Knight" width="96"> <img src="docs/img/class-112-poses.png" alt="Royal Knight: lấy đà, ra đòn, bước, trúng đòn, gục" width="560">
 
 ID 112 · lên từ **Paladin** ở cấp **30** · class cuối  
 Di chuyển 12 · DEF 145 · HP +140 · MP +50 · mẫu Paladin  
@@ -144,12 +145,12 @@ Kế thừa: Đồng minh trong 2 ô giảm 8% sát thương
 
 | Hiệu&nbsp;ứng&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Skill | Loại | MP | Tác dụng |
 |---|---|---|---|---|
-| <img src="docs/img/skill-112-0.png" alt="Royal Guard" width="144"> | **Royal Guard** | Nội tại | – | Bản thân và đồng minh trong 2 ô nhận ít hơn 15% sát thương |
-| <img src="docs/img/skill-112-1.png" alt="Holy Judgment" width="144"> | **Holy Judgment** | Active, vật lý | 45 | 160% sát thương hệ Trắng, 30% gây choáng 1 lượt |
+| <img src="docs/img/skill-112-0.png" alt="Royal Guard" width="168"> | **Royal Guard** | Nội tại | – | Bản thân và đồng minh trong 2 ô nhận ít hơn 15% sát thương |
+| <img src="docs/img/skill-112-1.png" alt="Holy Judgment" width="168"> | **Holy Judgment** | Active, vật lý | 45 | 160% sát thương hệ Trắng, 30% gây choáng 1 lượt |
 
 #### Dark Knight
 
-<img src="docs/img/class-113.png" alt="Dark Knight" width="96"> <img src="docs/img/class-113-poses.png" alt="Dark Knight: lấy đà, ra đòn, bước, trúng đòn, gục" width="320">
+<img src="docs/img/class-113.png" alt="Dark Knight" width="96"> <img src="docs/img/class-113-poses.png" alt="Dark Knight: lấy đà, ra đòn, bước, trúng đòn, gục" width="560">
 
 ID 113 · lên từ **Black Knight** ở cấp **30** · class cuối  
 Di chuyển 12 · DEF 140 · HP +160 · MP +40 · mẫu Black Knight  
@@ -157,12 +158,12 @@ Kế thừa: Hút 12% sát thương vật lý
 
 | Hiệu&nbsp;ứng&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Skill | Loại | MP | Tác dụng |
 |---|---|---|---|---|
-| <img src="docs/img/skill-113-0.png" alt="Soul Reaver" width="144"> | **Soul Reaver** | Nội tại | – | Đòn vật lý hút 25% sát thương gây ra thành HP |
-| <img src="docs/img/skill-113-1.png" alt="Death Strike" width="144"> | **Death Strike** | Active, vật lý | 35 | 180% sát thương hệ Đen, tự mất 10% HP hiện tại |
+| <img src="docs/img/skill-113-0.png" alt="Soul Reaver" width="168"> | **Soul Reaver** | Nội tại | – | Đòn vật lý hút 25% sát thương gây ra thành HP |
+| <img src="docs/img/skill-113-1.png" alt="Death Strike" width="168"> | **Death Strike** | Active, vật lý | 35 | 180% sát thương hệ Đen, tự mất 10% HP hiện tại |
 
 #### Daimyo
 
-<img src="docs/img/class-114.png" alt="Daimyo" width="96"> <img src="docs/img/class-114-poses.png" alt="Daimyo: lấy đà, ra đòn, bước, trúng đòn, gục" width="320">
+<img src="docs/img/class-114.png" alt="Daimyo" width="96"> <img src="docs/img/class-114-poses.png" alt="Daimyo: lấy đà, ra đòn, bước, trúng đòn, gục" width="560">
 
 ID 114 · lên từ **Shogun** ở cấp **30** · class cuối  
 Di chuyển 12 · DEF 140 · HP +150 · MP +0 · mẫu Shogun  
@@ -170,12 +171,12 @@ Kế thừa: Chí mạng +10%
 
 | Hiệu&nbsp;ứng&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Skill | Loại | MP | Tác dụng |
 |---|---|---|---|---|
-| <img src="docs/img/skill-114-0.png" alt="Bushido" width="144"> | **Bushido** | Nội tại | – | 20% cơ hội chí mạng (+50% sát thương), +10 chính xác |
-| <img src="docs/img/skill-114-1.png" alt="Sakura Storm" width="144"> | **Sakura Storm** | Active, vật lý | 60 | 130% sát thương lên mọi địch trong 1 ô quanh mình |
+| <img src="docs/img/skill-114-0.png" alt="Bushido" width="168"> | **Bushido** | Nội tại | – | 20% cơ hội chí mạng (+50% sát thương), +10 chính xác |
+| <img src="docs/img/skill-114-1.png" alt="Sakura Storm" width="168"> | **Sakura Storm** | Active, vật lý | 60 | 130% sát thương lên mọi địch trong 1 ô quanh mình |
 
 #### Brigand
 
-<img src="docs/img/class-115.png" alt="Brigand" width="96"> <img src="docs/img/class-115-poses.png" alt="Brigand: lấy đà, ra đòn, bước, trúng đòn, gục" width="320">
+<img src="docs/img/class-115.png" alt="Brigand" width="96"> <img src="docs/img/class-115-poses.png" alt="Brigand: lấy đà, ra đòn, bước, trúng đòn, gục" width="560">
 
 ID 115 · lên từ **Berserker** ở cấp **10** · lên tiếp Griff Rider (cấp 30)  
 Di chuyển 12 · DEF 125 · HP +140 · MP +20 · mẫu Berserker  
@@ -183,12 +184,12 @@ Kế thừa: Hạ địch hồi 8% HP
 
 | Hiệu&nbsp;ứng&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Skill | Loại | MP | Tác dụng |
 |---|---|---|---|---|
-| <img src="docs/img/skill-115-0.png" alt="Plunder" width="144"> | **Plunder** | Nội tại | – | Hạ địch hồi 15% HP và 10% MP |
-| <img src="docs/img/skill-115-1.png" alt="Armor Break" width="144"> | **Armor Break** | Active, vật lý | 30 | 140% sát thương, mục tiêu nhận thêm 25% sát thương trong 2 lượt |
+| <img src="docs/img/skill-115-0.png" alt="Plunder" width="168"> | **Plunder** | Nội tại | – | Hạ địch hồi 15% HP và 10% MP |
+| <img src="docs/img/skill-115-1.png" alt="Armor Break" width="168"> | **Armor Break** | Active, vật lý | 30 | 140% sát thương, mục tiêu nhận thêm 25% sát thương trong 2 lượt |
 
 #### Griff Rider
 
-<img src="docs/img/class-116.png" alt="Griff Rider" width="96"> <img src="docs/img/class-116-poses.png" alt="Griff Rider: lấy đà, ra đòn, bước, trúng đòn, gục" width="320">
+<img src="docs/img/class-116.png" alt="Griff Rider" width="96"> <img src="docs/img/class-116-poses.png" alt="Griff Rider: lấy đà, ra đòn, bước, trúng đòn, gục" width="560">
 
 ID 116 · lên từ **Brigand** ở cấp **30** · class cuối  
 Di chuyển 12 · DEF 125 · HP +140 · MP +20 · mẫu Berserker  
@@ -196,12 +197,12 @@ Kế thừa: Tăng 12% sát thương lên mục tiêu mặt đất
 
 | Hiệu&nbsp;ứng&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Skill | Loại | MP | Tác dụng |
 |---|---|---|---|---|
-| <img src="docs/img/skill-116-0.png" alt="Sky Hunter" width="144"> | **Sky Hunter** | Nội tại | – | +25% sát thương lên địch không bay |
-| <img src="docs/img/skill-116-1.png" alt="Dive Bomb" width="144"> | **Dive Bomb** | Active, vật lý | 50 | 170% sát thương, tầm 3 ô |
+| <img src="docs/img/skill-116-0.png" alt="Sky Hunter" width="168"> | **Sky Hunter** | Nội tại | – | +25% sát thương lên địch không bay |
+| <img src="docs/img/skill-116-1.png" alt="Dive Bomb" width="168"> | **Dive Bomb** | Active, vật lý | 50 | 170% sát thương, tầm 3 ô |
 
 #### Sword Master
 
-<img src="docs/img/class-117.png" alt="Sword Master" width="96"> <img src="docs/img/class-117-poses.png" alt="Sword Master: lấy đà, ra đòn, bước, trúng đòn, gục" width="320">
+<img src="docs/img/class-117.png" alt="Sword Master" width="96"> <img src="docs/img/class-117-poses.png" alt="Sword Master: lấy đà, ra đòn, bước, trúng đòn, gục" width="560">
 
 ID 117 · lên từ **Champion** ở cấp **30** · class cuối  
 Di chuyển 15 · DEF 135 · HP +160 · MP +20 · mẫu Champion  
@@ -209,12 +210,12 @@ Kế thừa: Né vật lý 12%
 
 | Hiệu&nbsp;ứng&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Skill | Loại | MP | Tác dụng |
 |---|---|---|---|---|
-| <img src="docs/img/skill-117-0.png" alt="Sword Instinct" width="144"> | **Sword Instinct** | Nội tại | – | 25% cơ hội né đòn vật lý, trừ Ultimate |
-| <img src="docs/img/skill-117-1.png" alt="Triple Slash" width="144"> | **Triple Slash** | Active, vật lý | 55 | 3 nhát, mỗi nhát 65%, gộp thành một lần sát thương |
+| <img src="docs/img/skill-117-0.png" alt="Sword Instinct" width="168"> | **Sword Instinct** | Nội tại | – | 25% cơ hội né đòn vật lý, trừ Ultimate |
+| <img src="docs/img/skill-117-1.png" alt="Triple Slash" width="168"> | **Triple Slash** | Active, vật lý | 55 | 3 nhát, mỗi nhát 65%, gộp thành một lần sát thương |
 
 #### Assassin
 
-<img src="docs/img/class-118.png" alt="Assassin" width="96"> <img src="docs/img/class-118-poses.png" alt="Assassin: lấy đà, ra đòn, bước, trúng đòn, gục" width="320">
+<img src="docs/img/class-118.png" alt="Assassin" width="96"> <img src="docs/img/class-118-poses.png" alt="Assassin: lấy đà, ra đòn, bước, trúng đòn, gục" width="560">
 
 ID 118 · lên từ **Shadow Master** ở cấp **30** · class cuối  
 Di chuyển 16 · DEF 130 · HP +150 · MP +30 · mẫu Shadow Master  
@@ -222,12 +223,12 @@ Kế thừa: Thêm 25% sát thương khi địch dưới 30% HP
 
 | Hiệu&nbsp;ứng&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Skill | Loại | MP | Tác dụng |
 |---|---|---|---|---|
-| <img src="docs/img/skill-118-0.png" alt="Executioner" width="144"> | **Executioner** | Nội tại | – | +50% sát thương khi địch dưới 30% HP |
-| <img src="docs/img/skill-118-1.png" alt="Shadow Kill" width="144"> | **Shadow Kill** | Active, vật lý | 60 | 165% sát thương hệ Đen, bỏ qua 50% DEF, không bị phản công |
+| <img src="docs/img/skill-118-0.png" alt="Executioner" width="168"> | **Executioner** | Nội tại | – | +50% sát thương khi địch dưới 30% HP |
+| <img src="docs/img/skill-118-1.png" alt="Shadow Kill" width="168"> | **Shadow Kill** | Active, vật lý | 60 | 165% sát thương hệ Đen, bỏ qua 50% DEF, không bị phản công |
 
 #### Lycanthrope
 
-<img src="docs/img/class-119.png" alt="Lycanthrope" width="96"> <img src="docs/img/class-119-poses.png" alt="Lycanthrope: lấy đà, ra đòn, bước, trúng đòn, gục" width="320">
+<img src="docs/img/class-119.png" alt="Lycanthrope" width="96"> <img src="docs/img/class-119-poses.png" alt="Lycanthrope: lấy đà, ra đòn, bước, trúng đòn, gục" width="560">
 
 ID 119 · lên từ **Guardian** ở cấp **30** · class cuối  
 Di chuyển 15 · DEF 135 · HP +120 · MP +80 · mẫu Guardian  
@@ -235,12 +236,12 @@ Kế thừa: Thêm 2% công mỗi 10% HP mất
 
 | Hiệu&nbsp;ứng&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Skill | Loại | MP | Tác dụng |
 |---|---|---|---|---|
-| <img src="docs/img/skill-119-0.png" alt="Blood Rage" width="144"> | **Blood Rage** | Nội tại | – | +4% sát thương cho mỗi 10% HP đã mất |
-| <img src="docs/img/skill-119-1.png" alt="Savage Claw" width="144"> | **Savage Claw** | Active, vật lý | 40 | 2 đòn, mỗi đòn 85%, 30% gây độc 3 lượt |
+| <img src="docs/img/skill-119-0.png" alt="Blood Rage" width="168"> | **Blood Rage** | Nội tại | – | +4% sát thương cho mỗi 10% HP đã mất |
+| <img src="docs/img/skill-119-1.png" alt="Savage Claw" width="168"> | **Savage Claw** | Active, vật lý | 40 | 2 đòn, mỗi đòn 85%, 30% gây độc 3 lượt |
 
 #### Pipe
 
-<img src="docs/img/class-120.png" alt="Pipe" width="96"> <img src="docs/img/class-120-poses.png" alt="Pipe: lấy đà, ra đòn, bước, trúng đòn, gục" width="320">
+<img src="docs/img/class-120.png" alt="Pipe" width="96"> <img src="docs/img/class-120-poses.png" alt="Pipe: lấy đà, ra đòn, bước, trúng đòn, gục" width="560">
 
 ID 120 · lên từ **Cardinal** ở cấp **30** · class cuối  
 Di chuyển 12 · DEF 135 · HP +90 · MP +100 · mẫu Cardinal  
@@ -248,13 +249,13 @@ Kế thừa: Đồng minh trong 2 ô giảm 8% sát thương phép
 
 | Hiệu&nbsp;ứng&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Skill | Loại | MP | Tác dụng |
 |---|---|---|---|---|
-| <img src="docs/img/skill-120-0.png" alt="Divine Presence" width="144"> | **Divine Presence** | Nội tại | – | Bản thân và đồng minh trong 2 ô nhận ít hơn 15% sát thương phép |
-| <img src="docs/img/skill-120-1.png" alt="Heaven's Wrath" width="144"> | **Heaven's Wrath** | Active, phép | 110 | Phép sức mạnh 200 hệ Trắng, lan 1 ô quanh mục tiêu |
-| <img src="docs/img/skill-120-2.png" alt="Sacred Blessing" width="144"> | **Sacred Blessing** | Support | 130 | Chọn đồng minh trong 2 ô, tác dụng 2 ô quanh đó: hồi 20% HP, giải độc và choáng, giảm 20% sát thương nhận trong 2 lượt |
+| <img src="docs/img/skill-120-0.png" alt="Divine Presence" width="168"> | **Divine Presence** | Nội tại | – | Bản thân và đồng minh trong 2 ô nhận ít hơn 15% sát thương phép |
+| <img src="docs/img/skill-120-1.png" alt="Heaven's Wrath" width="168"> | **Heaven's Wrath** | Active, phép | 110 | Phép sức mạnh 200 hệ Trắng, lan 1 ô quanh mục tiêu |
+| <img src="docs/img/skill-120-2.png" alt="Sacred Blessing" width="168"> | **Sacred Blessing** | Support | 130 | Chọn đồng minh trong 2 ô, tác dụng 2 ô quanh đó: hồi 20% HP, giải độc và choáng, giảm 20% sát thương nhận trong 2 lượt |
 
 #### Gunner
 
-<img src="docs/img/class-121.png" alt="Gunner" width="96"> <img src="docs/img/class-121-poses.png" alt="Gunner: lấy đà, ra đòn, bước, trúng đòn, gục" width="320">
+<img src="docs/img/class-121.png" alt="Gunner" width="96"> <img src="docs/img/class-121-poses.png" alt="Gunner: lấy đà, ra đòn, bước, trúng đòn, gục" width="560">
 
 ID 121 · lên từ **Artemis** ở cấp **30** · class cuối  
 Di chuyển 12 · DEF 135 · HP +130 · MP +40 · mẫu Artemis  
@@ -262,12 +263,12 @@ Kế thừa: Đứng yên tăng 10 điểm chính xác
 
 | Hiệu&nbsp;ứng&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Skill | Loại | MP | Tác dụng |
 |---|---|---|---|---|
-| <img src="docs/img/skill-121-0.png" alt="Sharpshooter" width="144"> | **Sharpshooter** | Nội tại | – | Nếu chưa di chuyển: +20 chính xác, 15% chí mạng (+50% sát thương) |
-| <img src="docs/img/skill-121-1.png" alt="Piercing Shot" width="144"> | **Piercing Shot** | Active, vật lý | 45 | 140% sát thương, xuyên đường thẳng 4 ô |
+| <img src="docs/img/skill-121-0.png" alt="Sharpshooter" width="168"> | **Sharpshooter** | Nội tại | – | Nếu chưa di chuyển: +20 chính xác, 15% chí mạng (+50% sát thương) |
+| <img src="docs/img/skill-121-1.png" alt="Piercing Shot" width="168"> | **Piercing Shot** | Active, vật lý | 45 | 140% sát thương, xuyên đường thẳng 4 ô |
 
 #### Pegasus Knight
 
-<img src="docs/img/class-122.png" alt="Pegasus Knight" width="96"> <img src="docs/img/class-122-poses.png" alt="Pegasus Knight: lấy đà, ra đòn, bước, trúng đòn, gục" width="320">
+<img src="docs/img/class-122.png" alt="Pegasus Knight" width="96"> <img src="docs/img/class-122-poses.png" alt="Pegasus Knight: lấy đà, ra đòn, bước, trúng đòn, gục" width="560">
 
 ID 122 · lên từ **Valkyrie** ở cấp **30** · class cuối  
 Di chuyển 12 · DEF 140 · HP +140 · MP +40 · mẫu Valkyrie  
@@ -275,12 +276,12 @@ Kế thừa: Thêm 3% sát thương mỗi ô, tối đa 18%
 
 | Hiệu&nbsp;ứng&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Skill | Loại | MP | Tác dụng |
 |---|---|---|---|---|
-| <img src="docs/img/skill-122-0.png" alt="Divine Momentum" width="144"> | **Divine Momentum** | Nội tại | – | +5% sát thương cho mỗi ô đã đi, tối đa +30% |
-| <img src="docs/img/skill-122-1.png" alt="Heaven Spear" width="144"> | **Heaven Spear** | Active, vật lý | 50 | 160% sát thương hệ Trắng, thêm 30% lên địch hệ Đen |
+| <img src="docs/img/skill-122-0.png" alt="Divine Momentum" width="168"> | **Divine Momentum** | Nội tại | – | +5% sát thương cho mỗi ô đã đi, tối đa +30% |
+| <img src="docs/img/skill-122-1.png" alt="Heaven Spear" width="168"> | **Heaven Spear** | Active, vật lý | 50 | 160% sát thương hệ Trắng, thêm 30% lên địch hệ Đen |
 
 #### Summoner
 
-<img src="docs/img/class-123.png" alt="Summoner" width="96"> <img src="docs/img/class-123-poses.png" alt="Summoner: lấy đà, ra đòn, bước, trúng đòn, gục" width="320">
+<img src="docs/img/class-123.png" alt="Summoner" width="96"> <img src="docs/img/class-123-poses.png" alt="Summoner: lấy đà, ra đòn, bước, trúng đòn, gục" width="560">
 
 ID 123 · lên từ **Cleric** ở cấp **10** · lên tiếp High Summoner (cấp 20)  
 Di chuyển 12 · DEF 115 · HP +50 · MP +60 · mẫu Cleric  
@@ -288,13 +289,13 @@ Kế thừa: Quái dưới quyền tăng 5% công
 
 | Hiệu&nbsp;ứng&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Skill | Loại | MP | Tác dụng |
 |---|---|---|---|---|
-| <img src="docs/img/skill-123-0.png" alt="Spirit Link" width="144"> | **Spirit Link** | Nội tại | – | Quái dưới quyền +10% công |
-| <img src="docs/img/skill-123-1.png" alt="Komodo Breath" width="144"> | **Komodo Breath** | Active, phép | 65 | Phép sức mạnh 150 hệ Lửa lên một mục tiêu |
-| <img src="docs/img/skill-123-2.png" alt="Beast Empower" width="144"> | **Beast Empower** | Support | 55 | Một quái đồng minh trong 3 ô: +25% công, giảm 15% sát thương nhận trong 3 lượt |
+| <img src="docs/img/skill-123-0.png" alt="Spirit Link" width="168"> | **Spirit Link** | Nội tại | – | Quái dưới quyền +10% công |
+| <img src="docs/img/skill-123-1.png" alt="Komodo Breath" width="168"> | **Komodo Breath** | Active, phép | 65 | Phép sức mạnh 150 hệ Lửa lên một mục tiêu |
+| <img src="docs/img/skill-123-2.png" alt="Beast Empower" width="168"> | **Beast Empower** | Support | 55 | Một quái đồng minh trong 3 ô: +25% công, giảm 15% sát thương nhận trong 3 lượt |
 
 #### High Summoner
 
-<img src="docs/img/class-124.png" alt="High Summoner" width="96"> <img src="docs/img/class-124-poses.png" alt="High Summoner: lấy đà, ra đòn, bước, trúng đòn, gục" width="320">
+<img src="docs/img/class-124.png" alt="High Summoner" width="96"> <img src="docs/img/class-124-poses.png" alt="High Summoner: lấy đà, ra đòn, bước, trúng đòn, gục" width="560">
 
 ID 124 · lên từ **Summoner** ở cấp **20** · lên tiếp Arch Summoner (cấp 30)  
 Di chuyển 12 · DEF 125 · HP +70 · MP +80 · mẫu Lector  
@@ -302,13 +303,13 @@ Kế thừa: Quái dưới quyền hồi 3% HP mỗi lượt
 
 | Hiệu&nbsp;ứng&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Skill | Loại | MP | Tác dụng |
 |---|---|---|---|---|
-| <img src="docs/img/skill-124-0.png" alt="Advanced Contract" width="144"> | **Advanced Contract** | Nội tại | – | Quái dưới quyền hồi 5% HP mỗi lượt |
-| <img src="docs/img/skill-124-1.png" alt="Minotaur Rampage" width="144"> | **Minotaur Rampage** | Active, phép | 95 | Phép sức mạnh 190, lan 1 ô quanh mục tiêu, 30% gây choáng 1 lượt |
-| <img src="docs/img/skill-124-2.png" alt="War Beast Pact" width="144"> | **War Beast Pact** | Support | 100 | Chọn quái đồng minh trong 2 ô, tác dụng lên quái trong 2 ô quanh đó: +25% công, giảm 20% sát thương nhận trong 2 lượt |
+| <img src="docs/img/skill-124-0.png" alt="Advanced Contract" width="168"> | **Advanced Contract** | Nội tại | – | Quái dưới quyền hồi 5% HP mỗi lượt |
+| <img src="docs/img/skill-124-1.png" alt="Minotaur Rampage" width="168"> | **Minotaur Rampage** | Active, phép | 95 | Phép sức mạnh 190, lan 1 ô quanh mục tiêu, 30% gây choáng 1 lượt |
+| <img src="docs/img/skill-124-2.png" alt="War Beast Pact" width="168"> | **War Beast Pact** | Support | 100 | Chọn quái đồng minh trong 2 ô, tác dụng lên quái trong 2 ô quanh đó: +25% công, giảm 20% sát thương nhận trong 2 lượt |
 
 #### Arch Summoner
 
-<img src="docs/img/class-125.png" alt="Arch Summoner" width="96"> <img src="docs/img/class-125-poses.png" alt="Arch Summoner: lấy đà, ra đòn, bước, trúng đòn, gục" width="320">
+<img src="docs/img/class-125.png" alt="Arch Summoner" width="96"> <img src="docs/img/class-125-poses.png" alt="Arch Summoner: lấy đà, ra đòn, bước, trúng đòn, gục" width="560">
 
 ID 125 · lên từ **High Summoner** ở cấp **30** · class cuối  
 Di chuyển 12 · DEF 135 · HP +90 · MP +100 · mẫu Saint  
@@ -316,13 +317,13 @@ Kế thừa: Quái dưới quyền tăng 8% công và thủ
 
 | Hiệu&nbsp;ứng&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Skill | Loại | MP | Tác dụng |
 |---|---|---|---|---|
-| <img src="docs/img/skill-125-0.png" alt="Eternal Contract" width="144"> | **Eternal Contract** | Nội tại | – | Quái dưới quyền +15% công, giảm 15% sát thương nhận, hồi 5% HP mỗi lượt |
-| <img src="docs/img/skill-125-1.png" alt="Tiamat Apocalypse" width="144"> | **Tiamat Apocalypse** | Active, phép | 180 | Phép sức mạnh 260 hệ Đen và Nước, lan 2 ô quanh mục tiêu |
-| <img src="docs/img/skill-125-2.png" alt="Astral Dominion" width="144"> | **Astral Dominion** | Support | 150 | Chọn quái đồng minh trong 3 ô, tác dụng lên quái trong 3 ô quanh đó: +30% công, giảm 30% sát thương nhận, +1 MOVE trong 2 lượt |
+| <img src="docs/img/skill-125-0.png" alt="Eternal Contract" width="168"> | **Eternal Contract** | Nội tại | – | Quái dưới quyền +15% công, giảm 15% sát thương nhận, hồi 5% HP mỗi lượt |
+| <img src="docs/img/skill-125-1.png" alt="Tiamat Apocalypse" width="168"> | **Tiamat Apocalypse** | Active, phép | 180 | Phép sức mạnh 260 hệ Đen và Nước, lan 2 ô quanh mục tiêu |
+| <img src="docs/img/skill-125-2.png" alt="Astral Dominion" width="168"> | **Astral Dominion** | Support | 150 | Chọn quái đồng minh trong 3 ô, tác dụng lên quái trong 3 ô quanh đó: +30% công, giảm 30% sát thương nhận, +1 MOVE trong 2 lượt |
 
 #### Rogue
 
-<img src="docs/img/class-126.png" alt="Rogue" width="96"> <img src="docs/img/class-126-poses.png" alt="Rogue: lấy đà, ra đòn, bước, trúng đòn, gục" width="320">
+<img src="docs/img/class-126.png" alt="Rogue" width="96"> <img src="docs/img/class-126-poses.png" alt="Rogue: lấy đà, ra đòn, bước, trúng đòn, gục" width="560">
 
 ID 126 · lên từ **Ranger** ở cấp **10** · class cuối  
 Di chuyển 15 · DEF 120 · HP +130 · MP +20 · mẫu Shadow  
@@ -330,12 +331,12 @@ Kế thừa: Thêm 15% sát thương lên địch bị debuff
 
 | Hiệu&nbsp;ứng&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Skill | Loại | MP | Tác dụng |
 |---|---|---|---|---|
-| <img src="docs/img/skill-126-0.png" alt="Opportunist" width="144"> | **Opportunist** | Nội tại | – | +30% sát thương lên địch có trạng thái xấu hoặc đang bị suy yếu |
-| <img src="docs/img/skill-126-1.png" alt="Venom Blade" width="144"> | **Venom Blade** | Active, vật lý | 30 | 135% sát thương, 70% gây độc 3 lượt |
+| <img src="docs/img/skill-126-0.png" alt="Opportunist" width="168"> | **Opportunist** | Nội tại | – | +30% sát thương lên địch có trạng thái xấu hoặc đang bị suy yếu |
+| <img src="docs/img/skill-126-1.png" alt="Venom Blade" width="168"> | **Venom Blade** | Active, vật lý | 30 | 135% sát thương, 70% gây độc 3 lượt |
 
 #### Shooting Star
 
-<img src="docs/img/class-127.png" alt="Shooting Star" width="96"> <img src="docs/img/class-127-poses.png" alt="Shooting Star: lấy đà, ra đòn, bước, trúng đòn, gục" width="320">
+<img src="docs/img/class-127.png" alt="Shooting Star" width="96"> <img src="docs/img/class-127-poses.png" alt="Shooting Star: lấy đà, ra đòn, bước, trúng đòn, gục" width="560">
 
 ID 127 · lên từ **Archer** ở cấp **20** · class cuối  
 Di chuyển 12 · DEF 135 · HP +130 · MP +40 · mẫu Artemis  
@@ -343,8 +344,8 @@ Kế thừa: Sau khi đánh tăng 1 MOVE tạm thời
 
 | Hiệu&nbsp;ứng&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Skill | Loại | MP | Tác dụng |
 |---|---|---|---|---|
-| <img src="docs/img/skill-127-0.png" alt="Star Step" width="144"> | **Star Step** | Nội tại | – | Sau khi đánh trúng +2 MOVE đến lượt kế tiếp |
-| <img src="docs/img/skill-127-1.png" alt="Meteor Lance" width="144"> | **Meteor Lance** | Active, vật lý | 55 | 175% sát thương hệ Trắng, tầm 3 ô |
+| <img src="docs/img/skill-127-0.png" alt="Star Step" width="168"> | **Star Step** | Nội tại | – | Sau khi đánh trúng +2 MOVE đến lượt kế tiếp |
+| <img src="docs/img/skill-127-1.png" alt="Meteor Lance" width="168"> | **Meteor Lance** | Active, vật lý | 55 | 175% sát thương hệ Trắng, tầm 3 ô |
 
 ### Class quái
 
@@ -373,243 +374,243 @@ Kế thừa: Sau khi đánh tăng 1 MOVE tạm thời
 
 #### Komodo
 
-<img src="docs/img/class-128.png" alt="Komodo" width="96"> <img src="docs/img/class-128-poses.png" alt="Komodo: lấy đà, ra đòn, bước, trúng đòn, gục" width="320">
+<img src="docs/img/class-128.png" alt="Komodo" width="96"> <img src="docs/img/class-128-poses.png" alt="Komodo: lấy đà, ra đòn, bước, trúng đòn, gục" width="560">
 
 ID 128 · lên từ **Lizard Man** ở cấp **10** · class cuối  
 Di chuyển 12 · DEF 125 · HP +0 · MP +0 · mẫu Lizard Man
 
 | Hiệu&nbsp;ứng&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Skill | Loại | MP | Tác dụng |
 |---|---|---|---|---|
-| <img src="docs/img/skill-128-0.png" alt="Thick Scales" width="144"> | **Thick Scales** | Nội tại | – | Giảm 20% sát thương vật lý nhận vào |
-| <img src="docs/img/skill-128-1.png" alt="Venom Bite" width="144"> | **Venom Bite** | Active, vật lý | 30 | 145% sát thương, 60% gây độc 3 lượt |
+| <img src="docs/img/skill-128-0.png" alt="Thick Scales" width="168"> | **Thick Scales** | Nội tại | – | Giảm 20% sát thương vật lý nhận vào |
+| <img src="docs/img/skill-128-1.png" alt="Venom Bite" width="168"> | **Venom Bite** | Active, vật lý | 30 | 145% sát thương, 60% gây độc 3 lượt |
 | <img src="docs/img/ultimate-thunder.png" alt="Komodo Hellmaw" width="144"> | **Komodo Hellmaw** | Ultimate | 100% gauge | 325% sát thương vật lý hệ Lục; tầm 2; 80% độc; hút 25% máu; 3 lượt |
 
 #### Minotaur
 
-<img src="docs/img/class-129.png" alt="Minotaur" width="96"> <img src="docs/img/class-129-poses.png" alt="Minotaur: lấy đà, ra đòn, bước, trúng đòn, gục" width="320">
+<img src="docs/img/class-129.png" alt="Minotaur" width="96"> <img src="docs/img/class-129-poses.png" alt="Minotaur: lấy đà, ra đòn, bước, trúng đòn, gục" width="560">
 
 ID 129 · lên từ **Giant** ở cấp **10** · class cuối  
 Di chuyển 14 · DEF 125 · HP +20 · MP +0 · mẫu Titan
 
 | Hiệu&nbsp;ứng&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Skill | Loại | MP | Tác dụng |
 |---|---|---|---|---|
-| <img src="docs/img/skill-129-0.png" alt="Berserk" width="144"> | **Berserk** | Nội tại | – | +35% sát thương khi dưới 50% HP |
-| <img src="docs/img/skill-129-1.png" alt="Earth Shatter" width="144"> | **Earth Shatter** | Active, vật lý | 50 | 140% sát thương lên mọi địch trong 1 ô quanh mình, 25% gây choáng 1 lượt |
+| <img src="docs/img/skill-129-0.png" alt="Berserk" width="168"> | **Berserk** | Nội tại | – | +35% sát thương khi dưới 50% HP |
+| <img src="docs/img/skill-129-1.png" alt="Earth Shatter" width="168"> | **Earth Shatter** | Active, vật lý | 50 | 140% sát thương lên mọi địch trong 1 ô quanh mình, 25% gây choáng 1 lượt |
 | <img src="docs/img/ultimate-blade.png" alt="Labyrinth Collapse" width="144"> | **Labyrinth Collapse** | Ultimate | 100% gauge | 200% sát thương vật lý; tầm 1, lan 2 ô quanh người dùng; 30% choáng; 1 lượt |
 
 #### Doppelganger
 
-<img src="docs/img/class-130.png" alt="Doppelganger" width="96"> <img src="docs/img/class-130-poses.png" alt="Doppelganger: lấy đà, ra đòn, bước, trúng đòn, gục" width="320">
+<img src="docs/img/class-130.png" alt="Doppelganger" width="96"> <img src="docs/img/class-130-poses.png" alt="Doppelganger: lấy đà, ra đòn, bước, trúng đòn, gục" width="560">
 
 ID 130 · lên từ **Vampire** ở cấp **20** · class cuối  
 Di chuyển 12 · DEF 115 · HP +20 · MP +10 · mẫu Vampire
 
 | Hiệu&nbsp;ứng&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Skill | Loại | MP | Tác dụng |
 |---|---|---|---|---|
-| <img src="docs/img/skill-130-0.png" alt="Mirror Body" width="144"> | **Mirror Body** | Nội tại | – | Phản lại 20% sát thương phép, không hạ gục kẻ đánh |
-| <img src="docs/img/skill-130-1.png" alt="Shadow Clone" width="144"> | **Shadow Clone** | Active, phép | 80 | Phép sức mạnh 175 hệ Đen lên một mục tiêu |
-| <img src="docs/img/skill-130-2.png" alt="Identity Theft" width="144"> | **Identity Theft** | Support | 70 | Một địch trong 3 ô giảm 25% công, bản thân +15% công trong 2 lượt |
+| <img src="docs/img/skill-130-0.png" alt="Mirror Body" width="168"> | **Mirror Body** | Nội tại | – | Phản lại 20% sát thương phép, không hạ gục kẻ đánh |
+| <img src="docs/img/skill-130-1.png" alt="Shadow Clone" width="168"> | **Shadow Clone** | Active, phép | 80 | Phép sức mạnh 175 hệ Đen lên một mục tiêu |
+| <img src="docs/img/skill-130-2.png" alt="Identity Theft" width="168"> | **Identity Theft** | Support | 70 | Một địch trong 3 ô giảm 25% công, bản thân +15% công trong 2 lượt |
 | <img src="docs/img/ultimate-dark.png" alt="Thousand Faces" width="144"> | **Thousand Faces** | Ultimate | 100% gauge | 330% sát thương vật lý hệ Đen; tầm 2; giảm 30% công địch; chí mạng +25%; xóa buff; 2 lượt |
 
 #### Champion Centaur
 
-<img src="docs/img/class-131.png" alt="Champion Centaur" width="96"> <img src="docs/img/class-131-poses.png" alt="Champion Centaur: lấy đà, ra đòn, bước, trúng đòn, gục" width="320">
+<img src="docs/img/class-131.png" alt="Champion Centaur" width="96"> <img src="docs/img/class-131-poses.png" alt="Champion Centaur: lấy đà, ra đòn, bước, trúng đòn, gục" width="560">
 
 ID 131 · lên từ **High Centaur** ở cấp **20** · class cuối  
 Di chuyển 14 · DEF 120 · HP +20 · MP +0 · mẫu High Centaur
 
 | Hiệu&nbsp;ứng&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Skill | Loại | MP | Tác dụng |
 |---|---|---|---|---|
-| <img src="docs/img/skill-131-0.png" alt="Master Archer" width="144"> | **Master Archer** | Nội tại | – | +1 tầm đánh, +15 chính xác |
-| <img src="docs/img/skill-131-1.png" alt="Arrow Rain" width="144"> | **Arrow Rain** | Active, vật lý | 55 | 125% sát thương, tầm 4 ô, lan 1 ô quanh mục tiêu |
+| <img src="docs/img/skill-131-0.png" alt="Master Archer" width="168"> | **Master Archer** | Nội tại | – | +1 tầm đánh, +15 chính xác |
+| <img src="docs/img/skill-131-1.png" alt="Arrow Rain" width="168"> | **Arrow Rain** | Active, vật lý | 55 | 125% sát thương, tầm 4 ô, lan 1 ô quanh mục tiêu |
 | <img src="docs/img/ultimate-holy.png" alt="Starfall Volley" width="144"> | **Starfall Volley** | Ultimate | 100% gauge | 225% sát thương vật lý hệ Trắng; tầm 6, lan 1 ô quanh mục tiêu; chí mạng +20% |
 
 #### Centaur Warchief
 
-<img src="docs/img/class-132.png" alt="Centaur Warchief" width="96"> <img src="docs/img/class-132-poses.png" alt="Centaur Warchief: lấy đà, ra đòn, bước, trúng đòn, gục" width="320">
+<img src="docs/img/class-132.png" alt="Centaur Warchief" width="96"> <img src="docs/img/class-132-poses.png" alt="Centaur Warchief: lấy đà, ra đòn, bước, trúng đòn, gục" width="560">
 
 ID 132 · lên từ **High Centaur** ở cấp **20** · class cuối  
 Di chuyển 14 · DEF 120 · HP +20 · MP +0 · mẫu High Centaur
 
 | Hiệu&nbsp;ứng&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Skill | Loại | MP | Tác dụng |
 |---|---|---|---|---|
-| <img src="docs/img/skill-132-0.png" alt="War Leader" width="144"> | **War Leader** | Nội tại | – | Bản thân và đồng minh trong 2 ô +15% công |
-| <img src="docs/img/skill-132-1.png" alt="Stampede" width="144"> | **Stampede** | Active, vật lý | 45 | 155% sát thương, xuyên đường thẳng 3 ô |
+| <img src="docs/img/skill-132-0.png" alt="War Leader" width="168"> | **War Leader** | Nội tại | – | Bản thân và đồng minh trong 2 ô +15% công |
+| <img src="docs/img/skill-132-1.png" alt="Stampede" width="168"> | **Stampede** | Active, vật lý | 45 | 155% sát thương, xuyên đường thẳng 3 ô |
 | <img src="docs/img/ultimate-thunder.png" alt="Thunder Herd" width="144"> | **Thunder Herd** | Ultimate | 100% gauge | 260% sát thương vật lý hệ Lục; tầm 3, xuyên thẳng 3 ô; đồng minh trong 2 ô tăng 20% công; 2 lượt |
 
 #### Twin Head Wyvern
 
-<img src="docs/img/class-133.png" alt="Twin Head Wyvern" width="96"> <img src="docs/img/class-133-poses.png" alt="Twin Head Wyvern: lấy đà, ra đòn, bước, trúng đòn, gục" width="320">
+<img src="docs/img/class-133.png" alt="Twin Head Wyvern" width="96"> <img src="docs/img/class-133-poses.png" alt="Twin Head Wyvern: lấy đà, ra đòn, bước, trúng đòn, gục" width="560">
 
 ID 133 · lên từ **Couatl** ở cấp **20** · class cuối  
 Di chuyển 14 · DEF 125 · HP +20 · MP +10 · mẫu Couatl
 
 | Hiệu&nbsp;ứng&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Skill | Loại | MP | Tác dụng |
 |---|---|---|---|---|
-| <img src="docs/img/skill-133-0.png" alt="Dual Instinct" width="144"> | **Dual Instinct** | Nội tại | – | Đòn vật lý có 30% cơ hội gây thêm 50% sát thương |
-| <img src="docs/img/skill-133-1.png" alt="Twin Breath" width="144"> | **Twin Breath** | Active, vật lý | 65 | 2 luồng, mỗi luồng 85%, 100% gây độc 3 lượt |
+| <img src="docs/img/skill-133-0.png" alt="Dual Instinct" width="168"> | **Dual Instinct** | Nội tại | – | Đòn vật lý có 30% cơ hội gây thêm 50% sát thương |
+| <img src="docs/img/skill-133-1.png" alt="Twin Breath" width="168"> | **Twin Breath** | Active, vật lý | 65 | 2 luồng, mỗi luồng 85%, 100% gây độc 3 lượt |
 | <img src="docs/img/ultimate-thunder.png" alt="Twin Tempest Fang" width="144"> | **Twin Tempest Fang** | Ultimate | 100% gauge | 235% sát thương vật lý hệ Lục; tầm 2, lan 1 ô quanh mục tiêu; 50% độc; 3 lượt |
 
 #### Holy Pegasus
 
-<img src="docs/img/class-134.png" alt="Holy Pegasus" width="96"> <img src="docs/img/class-134-poses.png" alt="Holy Pegasus: lấy đà, ra đòn, bước, trúng đòn, gục" width="320">
+<img src="docs/img/class-134.png" alt="Holy Pegasus" width="96"> <img src="docs/img/class-134-poses.png" alt="Holy Pegasus: lấy đà, ra đòn, bước, trúng đòn, gục" width="560">
 
 ID 134 · lên từ **Pegasus** ở cấp **20** · class cuối  
 Di chuyển 12 · DEF 120 · HP +10 · MP +20 · mẫu Pegasus
 
 | Hiệu&nbsp;ứng&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Skill | Loại | MP | Tác dụng |
 |---|---|---|---|---|
-| <img src="docs/img/skill-134-0.png" alt="Healing Aura" width="144"> | **Healing Aura** | Nội tại | – | Bản thân và đồng minh trong 2 ô hồi 5% HP mỗi lượt |
-| <img src="docs/img/skill-134-1.png" alt="Holy Beam" width="144"> | **Holy Beam** | Active, phép | 75 | Phép sức mạnh 170 hệ Trắng lên một mục tiêu |
-| <img src="docs/img/skill-134-2.png" alt="Angel Feather" width="144"> | **Angel Feather** | Support | 70 | Chọn đồng minh trong 2 ô, tác dụng 2 ô quanh đó: giải độc và choáng, giảm 25% sát thương phép trong 3 lượt |
+| <img src="docs/img/skill-134-0.png" alt="Healing Aura" width="168"> | **Healing Aura** | Nội tại | – | Bản thân và đồng minh trong 2 ô hồi 5% HP mỗi lượt |
+| <img src="docs/img/skill-134-1.png" alt="Holy Beam" width="168"> | **Holy Beam** | Active, phép | 75 | Phép sức mạnh 170 hệ Trắng lên một mục tiêu |
+| <img src="docs/img/skill-134-2.png" alt="Angel Feather" width="168"> | **Angel Feather** | Support | 70 | Chọn đồng minh trong 2 ô, tác dụng 2 ô quanh đó: giải độc và choáng, giảm 25% sát thương phép trong 3 lượt |
 | <img src="docs/img/ultimate-holy.png" alt="Heaven's Gallop" width="144"> | **Heaven's Gallop** | Ultimate | 100% gauge | Phép sức mạnh 215 hệ Trắng; tầm 4, xuyên thẳng 4 ô; đồng minh trong 2 ô hồi 30% HP; đồng minh trong 2 ô giải độc, choáng và suy yếu |
 
 #### Darkness
 
-<img src="docs/img/class-135.png" alt="Darkness" width="96"> <img src="docs/img/class-135-poses.png" alt="Darkness: lấy đà, ra đòn, bước, trúng đòn, gục" width="320">
+<img src="docs/img/class-135.png" alt="Darkness" width="96"> <img src="docs/img/class-135-poses.png" alt="Darkness: lấy đà, ra đòn, bước, trúng đòn, gục" width="560">
 
 ID 135 · lên từ **Nightmare** ở cấp **20** · class cuối  
 Di chuyển 14 · DEF 120 · HP +20 · MP +10 · mẫu Nightmare
 
 | Hiệu&nbsp;ứng&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Skill | Loại | MP | Tác dụng |
 |---|---|---|---|---|
-| <img src="docs/img/skill-135-0.png" alt="Fear Aura" width="144"> | **Fear Aura** | Nội tại | – | Địch trong 2 ô giảm 10% công |
-| <img src="docs/img/skill-135-1.png" alt="Nightmare Pulse" width="144"> | **Nightmare Pulse** | Active, phép | 85 | Phép sức mạnh 185 hệ Đen lên một mục tiêu |
-| <img src="docs/img/skill-135-2.png" alt="Eternal Fear" width="144"> | **Eternal Fear** | Support | 80 | Một địch trong 3 ô giảm 25% công và nhận thêm 25% sát thương trong 2 lượt |
+| <img src="docs/img/skill-135-0.png" alt="Fear Aura" width="168"> | **Fear Aura** | Nội tại | – | Địch trong 2 ô giảm 10% công |
+| <img src="docs/img/skill-135-1.png" alt="Nightmare Pulse" width="168"> | **Nightmare Pulse** | Active, phép | 85 | Phép sức mạnh 185 hệ Đen lên một mục tiêu |
+| <img src="docs/img/skill-135-2.png" alt="Eternal Fear" width="168"> | **Eternal Fear** | Support | 80 | Một địch trong 3 ô giảm 25% công và nhận thêm 25% sát thương trong 2 lượt |
 | <img src="docs/img/ultimate-dark.png" alt="Endless Midnight" width="144"> | **Endless Midnight** | Ultimate | 100% gauge | Phép sức mạnh 195 hệ Đen; tầm 3, lan 2 ô quanh người dùng; giảm 25% công địch; giảm 15 chính xác; 2 lượt |
 
 #### Ceberus
 
-<img src="docs/img/class-136.png" alt="Ceberus" width="96"> <img src="docs/img/class-136-poses.png" alt="Ceberus: lấy đà, ra đòn, bước, trúng đòn, gục" width="320">
+<img src="docs/img/class-136.png" alt="Ceberus" width="96"> <img src="docs/img/class-136-poses.png" alt="Ceberus: lấy đà, ra đòn, bước, trúng đòn, gục" width="560">
 
 ID 136 · lên từ **Fenrir** ở cấp **20** · class cuối  
 Di chuyển 16 · DEF 125 · HP +20 · MP +10 · mẫu Fenrir
 
 | Hiệu&nbsp;ứng&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Skill | Loại | MP | Tác dụng |
 |---|---|---|---|---|
-| <img src="docs/img/skill-136-0.png" alt="Hell Predator" width="144"> | **Hell Predator** | Nội tại | – | +30% sát thương lên địch trúng độc hoặc choáng |
-| <img src="docs/img/skill-136-1.png" alt="Triple Fang" width="144"> | **Triple Fang** | Active, vật lý | 55 | 3 lần cắn, mỗi lần 65%, hệ Lửa và Đen |
+| <img src="docs/img/skill-136-0.png" alt="Hell Predator" width="168"> | **Hell Predator** | Nội tại | – | +30% sát thương lên địch trúng độc hoặc choáng |
+| <img src="docs/img/skill-136-1.png" alt="Triple Fang" width="168"> | **Triple Fang** | Active, vật lý | 55 | 3 lần cắn, mỗi lần 65%, hệ Lửa và Đen |
 | <img src="docs/img/ultimate-flame.png" alt="Gate of Hades" width="144"> | **Gate of Hades** | Ultimate | 100% gauge | 240% sát thương vật lý hệ Lửa; tầm 2, lan 1 ô quanh mục tiêu; +30% lên địch dưới 30% HP |
 
 #### King Scorpion
 
-<img src="docs/img/class-137.png" alt="King Scorpion" width="96"> <img src="docs/img/class-137-poses.png" alt="King Scorpion: lấy đà, ra đòn, bước, trúng đòn, gục" width="320">
+<img src="docs/img/class-137.png" alt="King Scorpion" width="96"> <img src="docs/img/class-137-poses.png" alt="King Scorpion: lấy đà, ra đòn, bước, trúng đòn, gục" width="560">
 
 ID 137 · lên từ **Death Needle** ở cấp **20** · class cuối  
 Di chuyển 12 · DEF 145 · HP +20 · MP +0 · mẫu Death Needle
 
 | Hiệu&nbsp;ứng&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Skill | Loại | MP | Tác dụng |
 |---|---|---|---|---|
-| <img src="docs/img/skill-137-0.png" alt="Poison Armor" width="144"> | **Poison Armor** | Nội tại | – | Kẻ đánh kề bên có 35% bị độc 3 lượt |
-| <img src="docs/img/skill-137-1.png" alt="Death Sting" width="144"> | **Death Sting** | Active, vật lý | 40 | 160% sát thương, 80% gây độc 3 lượt, độc này trừ thêm 10% HP tối đa mỗi lượt |
+| <img src="docs/img/skill-137-0.png" alt="Poison Armor" width="168"> | **Poison Armor** | Nội tại | – | Kẻ đánh kề bên có 35% bị độc 3 lượt |
+| <img src="docs/img/skill-137-1.png" alt="Death Sting" width="168"> | **Death Sting** | Active, vật lý | 40 | 160% sát thương, 80% gây độc 3 lượt, độc này trừ thêm 10% HP tối đa mỗi lượt |
 | <img src="docs/img/ultimate-thunder.png" alt="Emperor's Sting" width="144"> | **Emperor's Sting** | Ultimate | 100% gauge | 325% sát thương vật lý hệ Lục; tầm 2; 90% độc; +35% lên địch dưới 30% HP; 3 lượt |
 
 #### Carnivore
 
-<img src="docs/img/class-138.png" alt="Carnivore" width="96"> <img src="docs/img/class-138-poses.png" alt="Carnivore: lấy đà, ra đòn, bước, trúng đòn, gục" width="320">
+<img src="docs/img/class-138.png" alt="Carnivore" width="96"> <img src="docs/img/class-138-poses.png" alt="Carnivore: lấy đà, ra đòn, bước, trúng đòn, gục" width="560">
 
 ID 138 · lên từ **Maneater** ở cấp **20** · class cuối  
 Di chuyển 14 · DEF 120 · HP +20 · MP +0 · mẫu Maneater
 
 | Hiệu&nbsp;ứng&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Skill | Loại | MP | Tác dụng |
 |---|---|---|---|---|
-| <img src="docs/img/skill-138-0.png" alt="Root Regeneration" width="144"> | **Root Regeneration** | Nội tại | – | Không di chuyển thì hồi 12% HP mỗi lượt |
-| <img src="docs/img/skill-138-1.png" alt="Devour" width="144"> | **Devour** | Active, vật lý | 50 | 150% sát thương, hút 50% thành HP |
+| <img src="docs/img/skill-138-0.png" alt="Root Regeneration" width="168"> | **Root Regeneration** | Nội tại | – | Không di chuyển thì hồi 12% HP mỗi lượt |
+| <img src="docs/img/skill-138-1.png" alt="Devour" width="168"> | **Devour** | Active, vật lý | 50 | 150% sát thương, hút 50% thành HP |
 | <img src="docs/img/ultimate-thunder.png" alt="Devouring Garden" width="144"> | **Devouring Garden** | Ultimate | 100% gauge | 250% sát thương vật lý hệ Lục; tầm 2, lan 1 ô quanh người dùng; 30% độc; hút 40% máu; 2 lượt |
 
 #### Queenbird
 
-<img src="docs/img/class-139.png" alt="Queenbird" width="96"> <img src="docs/img/class-139-poses.png" alt="Queenbird: lấy đà, ra đòn, bước, trúng đòn, gục" width="320">
+<img src="docs/img/class-139.png" alt="Queenbird" width="96"> <img src="docs/img/class-139-poses.png" alt="Queenbird: lấy đà, ra đòn, bước, trúng đòn, gục" width="560">
 
 ID 139 · lên từ **Phoenix** ở cấp **20** · class cuối  
 Di chuyển 12 · DEF 125 · HP +20 · MP +20 · mẫu Phoenix
 
 | Hiệu&nbsp;ứng&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Skill | Loại | MP | Tác dụng |
 |---|---|---|---|---|
-| <img src="docs/img/skill-139-0.png" alt="Rebirth" width="144"> | **Rebirth** | Nội tại | – | Hồi sinh với 30% HP, một lần mỗi trận |
-| <img src="docs/img/skill-139-1.png" alt="Solar Flare" width="144"> | **Solar Flare** | Active, phép | 110 | Phép sức mạnh 210 hệ Lửa, lan 1 ô quanh mục tiêu |
-| <img src="docs/img/skill-139-2.png" alt="Phoenix Blessing" width="144"> | **Phoenix Blessing** | Support | 100 | Chọn đồng minh trong 2 ô, tác dụng 2 ô quanh đó: hồi 20% HP, +20% công trong 2 lượt |
+| <img src="docs/img/skill-139-0.png" alt="Rebirth" width="168"> | **Rebirth** | Nội tại | – | Hồi sinh với 30% HP, một lần mỗi trận |
+| <img src="docs/img/skill-139-1.png" alt="Solar Flare" width="168"> | **Solar Flare** | Active, phép | 110 | Phép sức mạnh 210 hệ Lửa, lan 1 ô quanh mục tiêu |
+| <img src="docs/img/skill-139-2.png" alt="Phoenix Blessing" width="168"> | **Phoenix Blessing** | Support | 100 | Chọn đồng minh trong 2 ô, tác dụng 2 ô quanh đó: hồi 20% HP, +20% công trong 2 lượt |
 | <img src="docs/img/ultimate-flame.png" alt="Phoenix Nova" width="144"> | **Phoenix Nova** | Ultimate | 100% gauge | Phép sức mạnh 170 hệ Lửa; tầm 4, lan 2 ô quanh mục tiêu; đồng minh trong 2 ô hồi 25% HP |
 
 #### Master Jinn
 
-<img src="docs/img/class-140.png" alt="Master Jinn" width="96"> <img src="docs/img/class-140-poses.png" alt="Master Jinn: lấy đà, ra đòn, bước, trúng đòn, gục" width="320">
+<img src="docs/img/class-140.png" alt="Master Jinn" width="96"> <img src="docs/img/class-140-poses.png" alt="Master Jinn: lấy đà, ra đòn, bước, trúng đòn, gục" width="560">
 
 ID 140 · lên từ **Djinni, Efreet, Marid, Dao, Shaitan** ở cấp **20** · class cuối  
 Di chuyển 12 · DEF 120 · HP +20 · MP +20 · mẫu Djinni
 
 | Hiệu&nbsp;ứng&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Skill | Loại | MP | Tác dụng |
 |---|---|---|---|---|
-| <img src="docs/img/skill-140-0.png" alt="Elemental Mastery" width="144"> | **Elemental Mastery** | Nội tại | – | Giảm 20% MP của skill class |
-| <img src="docs/img/skill-140-1.png" alt="Elemental Storm" width="144"> | **Elemental Storm** | Active, phép | 120 | Phép sức mạnh 220, tự chọn hệ có lợi nhất với mục tiêu |
-| <img src="docs/img/skill-140-2.png" alt="Elemental Barrier" width="144"> | **Elemental Barrier** | Support | 90 | Chọn đồng minh trong 2 ô, tác dụng 2 ô quanh đó: giảm 30% sát thương phép trong 2 lượt |
+| <img src="docs/img/skill-140-0.png" alt="Elemental Mastery" width="168"> | **Elemental Mastery** | Nội tại | – | Giảm 20% MP của skill class |
+| <img src="docs/img/skill-140-1.png" alt="Elemental Storm" width="168"> | **Elemental Storm** | Active, phép | 120 | Phép sức mạnh 220, tự chọn hệ có lợi nhất với mục tiêu |
+| <img src="docs/img/skill-140-2.png" alt="Elemental Barrier" width="168"> | **Elemental Barrier** | Support | 90 | Chọn đồng minh trong 2 ô, tác dụng 2 ô quanh đó: giảm 30% sát thương phép trong 2 lượt |
 | <img src="docs/img/ultimate-star.png" alt="Five Wishes" width="144"> | **Five Wishes** | Ultimate | 100% gauge | Phép sức mạnh 220; tầm 4, lan 1 ô quanh mục tiêu; đốt 30% MP; đồng minh trong 2 ô hồi 10% MP |
 
 #### Orochi
 
-<img src="docs/img/class-141.png" alt="Orochi" width="96"> <img src="docs/img/class-141-poses.png" alt="Orochi: lấy đà, ra đòn, bước, trúng đòn, gục" width="320">
+<img src="docs/img/class-141.png" alt="Orochi" width="96"> <img src="docs/img/class-141-poses.png" alt="Orochi: lấy đà, ra đòn, bước, trúng đòn, gục" width="560">
 
 ID 141 · lên từ **Tiamat** ở cấp **20** · class cuối  
 Di chuyển 14 · DEF 130 · HP +20 · MP +10 · mẫu Tiamat
 
 | Hiệu&nbsp;ứng&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Skill | Loại | MP | Tác dụng |
 |---|---|---|---|---|
-| <img src="docs/img/skill-141-0.png" alt="Immortal Heads" width="144"> | **Immortal Heads** | Nội tại | – | Hồi 12% HP mỗi lượt |
-| <img src="docs/img/skill-141-1.png" alt="Eight Head Assault" width="144"> | **Eight Head Assault** | Active, vật lý | 85 | 135% sát thương lên tối đa 4 địch: mục tiêu chính và địch trong 2 ô quanh mình |
+| <img src="docs/img/skill-141-0.png" alt="Immortal Heads" width="168"> | **Immortal Heads** | Nội tại | – | Hồi 12% HP mỗi lượt |
+| <img src="docs/img/skill-141-1.png" alt="Eight Head Assault" width="168"> | **Eight Head Assault** | Active, vật lý | 85 | 135% sát thương lên tối đa 4 địch: mục tiêu chính và địch trong 2 ô quanh mình |
 | <img src="docs/img/ultimate-frost.png" alt="Eight Seas Wrath" width="144"> | **Eight Seas Wrath** | Ultimate | 100% gauge | Phép sức mạnh 205 hệ Nước; tầm 3, lan 2 ô quanh người dùng; 30% độc; 2 lượt |
 
 #### Dryst
 
-<img src="docs/img/class-142.png" alt="Dryst" width="96"> <img src="docs/img/class-142-poses.png" alt="Dryst: lấy đà, ra đòn, bước, trúng đòn, gục" width="320">
+<img src="docs/img/class-142.png" alt="Dryst" width="96"> <img src="docs/img/class-142-poses.png" alt="Dryst: lấy đà, ra đòn, bước, trúng đòn, gục" width="560">
 
 ID 142 · lên từ **Fairy** ở cấp **20** · class cuối  
 Di chuyển 12 · DEF 105 · HP +20 · MP +20 · mẫu Fairy
 
 | Hiệu&nbsp;ứng&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Skill | Loại | MP | Tác dụng |
 |---|---|---|---|---|
-| <img src="docs/img/skill-142-0.png" alt="Fairy Dust" width="144"> | **Fairy Dust** | Nội tại | – | Hồi 8% MP mỗi lượt |
-| <img src="docs/img/skill-142-1.png" alt="Nature Explosion" width="144"> | **Nature Explosion** | Active, phép | 80 | Phép sức mạnh 165 hệ Lục, lan 1 ô quanh mục tiêu |
-| <img src="docs/img/skill-142-2.png" alt="Fairy Dance" width="144"> | **Fairy Dance** | Support | 75 | Chọn đồng minh trong 2 ô, tác dụng 2 ô quanh đó: +25% AGI, +1 MOVE trong 3 lượt |
+| <img src="docs/img/skill-142-0.png" alt="Fairy Dust" width="168"> | **Fairy Dust** | Nội tại | – | Hồi 8% MP mỗi lượt |
+| <img src="docs/img/skill-142-1.png" alt="Nature Explosion" width="168"> | **Nature Explosion** | Active, phép | 80 | Phép sức mạnh 165 hệ Lục, lan 1 ô quanh mục tiêu |
+| <img src="docs/img/skill-142-2.png" alt="Fairy Dance" width="168"> | **Fairy Dance** | Support | 75 | Chọn đồng minh trong 2 ô, tác dụng 2 ô quanh đó: +25% AGI, +1 MOVE trong 3 lượt |
 | <img src="docs/img/ultimate-thunder.png" alt="Midsummer Night" width="144"> | **Midsummer Night** | Ultimate | 100% gauge | Phép sức mạnh 210 hệ Lục; tầm 4, lan 1 ô quanh mục tiêu; 25% choáng; đồng minh trong 2 ô hồi 20% HP; 1 lượt |
 
 #### Godgriff
 
-<img src="docs/img/class-143.png" alt="Godgriff" width="96"> <img src="docs/img/class-143-poses.png" alt="Godgriff: lấy đà, ra đòn, bước, trúng đòn, gục" width="320">
+<img src="docs/img/class-143.png" alt="Godgriff" width="96"> <img src="docs/img/class-143-poses.png" alt="Godgriff: lấy đà, ra đòn, bước, trúng đòn, gục" width="560">
 
 ID 143 · lên từ **Holy Griffin** ở cấp **20** · class cuối  
 Di chuyển 12 · DEF 125 · HP +20 · MP +0 · mẫu Holy Griffin
 
 | Hiệu&nbsp;ứng&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Skill | Loại | MP | Tác dụng |
 |---|---|---|---|---|
-| <img src="docs/img/skill-143-0.png" alt="Divine Protection" width="144"> | **Divine Protection** | Nội tại | – | Giảm 20% mọi sát thương nhận vào |
-| <img src="docs/img/skill-143-1.png" alt="Divine Thunder" width="144"> | **Divine Thunder** | Active, phép | 125 | Phép sức mạnh 230 hệ Trắng và Lục lên một mục tiêu |
-| <img src="docs/img/skill-143-2.png" alt="Guardian Wings" width="144"> | **Guardian Wings** | Support | 110 | Chọn đồng minh trong 2 ô, tác dụng 2 ô quanh đó: giảm 30% sát thương nhận trong 2 lượt |
+| <img src="docs/img/skill-143-0.png" alt="Divine Protection" width="168"> | **Divine Protection** | Nội tại | – | Giảm 20% mọi sát thương nhận vào |
+| <img src="docs/img/skill-143-1.png" alt="Divine Thunder" width="168"> | **Divine Thunder** | Active, phép | 125 | Phép sức mạnh 230 hệ Trắng và Lục lên một mục tiêu |
+| <img src="docs/img/skill-143-2.png" alt="Guardian Wings" width="168"> | **Guardian Wings** | Support | 110 | Chọn đồng minh trong 2 ô, tác dụng 2 ô quanh đó: giảm 30% sát thương nhận trong 2 lượt |
 | <img src="docs/img/ultimate-holy.png" alt="Divine Tempest" width="144"> | **Divine Tempest** | Ultimate | 100% gauge | Phép sức mạnh 220 hệ Trắng; tầm 4, lan 1 ô quanh mục tiêu; đồng minh trong 2 ô giảm 20% sát thương nhận; đồng minh trong 2 ô giảm 25% sát thương phép nhận; 2 lượt |
 
 #### Darkgriff
 
-<img src="docs/img/class-144.png" alt="Darkgriff" width="96"> <img src="docs/img/class-144-poses.png" alt="Darkgriff: lấy đà, ra đòn, bước, trúng đòn, gục" width="320">
+<img src="docs/img/class-144.png" alt="Darkgriff" width="96"> <img src="docs/img/class-144-poses.png" alt="Darkgriff: lấy đà, ra đòn, bước, trúng đòn, gục" width="560">
 
 ID 144 · lên từ **Griffin** ở cấp **10** · lên tiếp Devilgriff (cấp 20)  
 Di chuyển 12 · DEF 115 · HP +0 · MP +0 · mẫu Griffin
 
 | Hiệu&nbsp;ứng&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Skill | Loại | MP | Tác dụng |
 |---|---|---|---|---|
-| <img src="docs/img/skill-144-0.png" alt="Night Hunter" width="144"> | **Night Hunter** | Nội tại | – | Địch đánh vào mình giảm 20 chính xác, 15% chí mạng (+50% sát thương) |
-| <img src="docs/img/skill-144-1.png" alt="Shadow Dive" width="144"> | **Shadow Dive** | Active, vật lý | 45 | 155% sát thương hệ Đen, 40% làm địch giảm 25 chính xác trong 2 lượt |
+| <img src="docs/img/skill-144-0.png" alt="Night Hunter" width="168"> | **Night Hunter** | Nội tại | – | Địch đánh vào mình giảm 20 chính xác, 15% chí mạng (+50% sát thương) |
+| <img src="docs/img/skill-144-1.png" alt="Shadow Dive" width="168"> | **Shadow Dive** | Active, vật lý | 45 | 155% sát thương hệ Đen, 40% làm địch giảm 25 chính xác trong 2 lượt |
 
 #### Devilgriff
 
-<img src="docs/img/class-145.png" alt="Devilgriff" width="96"> <img src="docs/img/class-145-poses.png" alt="Devilgriff: lấy đà, ra đòn, bước, trúng đòn, gục" width="320">
+<img src="docs/img/class-145.png" alt="Devilgriff" width="96"> <img src="docs/img/class-145-poses.png" alt="Devilgriff: lấy đà, ra đòn, bước, trúng đòn, gục" width="560">
 
 ID 145 · lên từ **Darkgriff** ở cấp **20** · class cuối  
 Di chuyển 12 · DEF 125 · HP +20 · MP +0 · mẫu Holy Griffin
 
 | Hiệu&nbsp;ứng&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Skill | Loại | MP | Tác dụng |
 |---|---|---|---|---|
-| <img src="docs/img/skill-145-0.png" alt="Demonic Soul" width="144"> | **Demonic Soul** | Nội tại | – | Hạ địch hồi 20% HP và 20% MP |
-| <img src="docs/img/skill-145-1.png" alt="Abyss Storm" width="144"> | **Abyss Storm** | Active, phép | 125 | Phép sức mạnh 230 hệ Đen, lan 1 ô quanh mục tiêu |
-| <img src="docs/img/skill-145-2.png" alt="Doom Curse" width="144"> | **Doom Curse** | Support | 100 | Một địch trong 3 ô nhận thêm 30% sát thương trong 3 lượt |
+| <img src="docs/img/skill-145-0.png" alt="Demonic Soul" width="168"> | **Demonic Soul** | Nội tại | – | Hạ địch hồi 20% HP và 20% MP |
+| <img src="docs/img/skill-145-1.png" alt="Abyss Storm" width="168"> | **Abyss Storm** | Active, phép | 125 | Phép sức mạnh 230 hệ Đen, lan 1 ô quanh mục tiêu |
+| <img src="docs/img/skill-145-2.png" alt="Doom Curse" width="168"> | **Doom Curse** | Support | 100 | Một địch trong 3 ô nhận thêm 30% sát thương trong 3 lượt |
 | <img src="docs/img/ultimate-dark.png" alt="Abyss of the Sky" width="144"> | **Abyss of the Sky** | Ultimate | 100% gauge | Phép sức mạnh 185 hệ Đen; tầm 4, lan 2 ô quanh mục tiêu; giảm 20% công địch; 2 lượt |
 
 ### Nội tại ẩn

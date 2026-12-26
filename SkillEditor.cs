@@ -1,7 +1,7 @@
 partial class Editor {
     void SkillEditor(bool smoke=false){
         Skill[] defs=Skill.Defaults(),rows=defs.ToArray();Art[] arts=Art.Defaults();
-        using Form win=new(){Text="Skill Editor 1.7.1  •  Rise of Darkness",Font=Font,BackColor=BackColor,ForeColor=ForeColor,
+        using Form win=new(){Text="Skill Editor 1.7.2  •  Rise of Darkness",Font=Font,BackColor=BackColor,ForeColor=ForeColor,
             ClientSize=new(976,638),AutoScroll=true,StartPosition=FormStartPosition.CenterParent,AutoScaleMode=AutoScaleMode.Dpi,AutoScaleDimensions=new(96,96)};
         T Add<T>(T c,int x,int y,int w,int h) where T:Control{c.SetBounds(x,y,w,h);win.Controls.Add(c);return c;}
         Label L(string s,int x,int y,int w=125,int h=26)=>Add(new Label{Text=s},x,y,w,h);
@@ -33,14 +33,14 @@ partial class Editor {
         Bitmap[] frames=[];int frame=0,index=-1;bool loading=false,writing=false;
         void Draw(){
             foreach(var f in frames)f.Dispose();
-            frames=Enumerable.Range(0,3).Select(j=>rows[index].Frame(j).Preview()).ToArray();preview.Invalidate();
+            frames=Enumerable.Range(0,3).Select(j=>rows[index].Frame(j).Cell(64,48)).ToArray();preview.Invalidate();
         }
         preview.Paint+=(_,e)=>{
             if(frames.Length==0)return;
-            int size=Math.Min(preview.ClientSize.Width,preview.ClientSize.Height)/32*32;
+            int size=Math.Min(preview.ClientSize.Width,preview.ClientSize.Height)/64*64;
             e.Graphics.InterpolationMode=System.Drawing.Drawing2D.InterpolationMode.NearestNeighbor;
             e.Graphics.PixelOffsetMode=System.Drawing.Drawing2D.PixelOffsetMode.Half;
-            e.Graphics.DrawImage(frames[frame],new Rectangle((preview.Width-size)/2,(preview.Height-size)/2,size,size),0,0,32,32,GraphicsUnit.Pixel);
+            e.Graphics.DrawImage(frames[frame],new Rectangle((preview.Width-size)/2,(preview.Height-size*3/4)/2,size,size*3/4),0,0,64,48,GraphicsUnit.Pixel);
         };
         timer.Tick+=(_,_)=>{frame=(frame+1)%3;preview.Invalidate();};
         string Title(Skill s)=>$"{s.Id}  {Independent.Names[s.Id-112]}  /  {s.Name}";

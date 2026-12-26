@@ -32,7 +32,7 @@ partial class Editor:Form
                     fields.Add(p,f);
                     if(Original(p)!=Disc.Read(other,p,f.Word))throw new InvalidDataException($"Hai đĩa khác nhau tại {p:X}");
                 }
-        Text="Brigandine GE   /   Mod Editor 1.7.1     •     BGE VH";
+        Text="Brigandine GE   /   Mod Editor 1.7.2     •     BGE VH";
         AutoScaleMode=AutoScaleMode.Dpi; AutoScaleDimensions=new SizeF(96,96);
         Font=new Font("Segoe UI",10);
         Size=new Size(1240,760);MinimumSize=new Size(960,540);
