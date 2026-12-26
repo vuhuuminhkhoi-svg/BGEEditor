@@ -21,7 +21,7 @@ Mở BGE-Mod-Disc1.cue đã xuất bằng giả lập PS1. Dùng thẻ nhớ ri�
 |122|Pegasus Knight|Valkyrie|30|
 |123|Summoner|Cleric|10|
 |124|High Summoner|Summoner|20|
-|125|Arch Summoner|High Summoner|20|
+|125|Arch Summoner|High Summoner|30|
 |126|Rogue|Ranger|10|
 |127|Shooting Star|Archer|20|
 
