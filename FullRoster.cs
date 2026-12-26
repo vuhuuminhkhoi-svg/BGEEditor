@@ -92,6 +92,11 @@ static class FullRoster {
         Put(Mod.MonsterHook,BitConverter.GetBytes(0x0800414cu));Put(Mod.MonsterHook+4,0,0,0,0);
         Write(0x10530,monster.SelectMany(BitConverter.GetBytes).ToArray());
         Write(0x105b0,knight.SelectMany(BitConverter.GetBytes).ToArray());
+        // The class screen took any class above 43 for a monster, so a knight of a new class got the options
+        // of the monster with the same number. Test the kind byte of the unit card instead (0 knight, 1 monster).
+        int screen=Disc.At(539*2352+24,0xcaf04-0xb6838);
+        if(!Read(screen,12).SequenceEqual(new byte[]{7,0,0x82,0x90,1,0,3,0x24,0x2c,0,0x42,0x2c}))throw new InvalidDataException("Lệch màn hình đổi class");
+        Put(screen,4);Put(Disc.At(screen,8),1);
         foreach(var g in Enumerable.Range(0,34).GroupBy(i=>Parents[i])){
             int id=g.Key;
             bool human=id<36||id is >=112 and <128;

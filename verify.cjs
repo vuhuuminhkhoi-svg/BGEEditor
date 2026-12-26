@@ -50,6 +50,9 @@ function run(id,level,existing=[id],ignore=0){
  return Array.from(mem.subarray(0xdc870,0xdc870+n));
 }
 if(process.argv[3]==="full"){
+ // The class screen must tell knights from monsters by the kind byte, not by class ID.
+ const at=539*2352+24+Math.floor((0xcaf04-0xb6838)/2048)*2352+(0xcaf04-0xb6838)%2048;
+ assert.equal(bin.toString("hex",at,at+12),"04008290010003240100422c");
  load(0xe5c8,0x10000,0x96800);
  const parents=[6,7,4,2,115,20,22,17,15,25,27,33,123,124,18,24,65,77,56,72,72,68,48,47,58,81,74,91,97,87,70,50,49,144];
  const frames=new Set(), motion=new Set(), names=new Set();
