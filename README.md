@@ -7,6 +7,31 @@ Based on the idea of the mod Rise of the Darkness for Brigandine GE, this repo i
 
 Mỗi Rune Knight có một Unique và một Ultimate riêng, 33 quái cấp cuối có Ultimate. Có hoạt ảnh và AI biết dùng cả hai. Thẻ Mastery 1.1 dùng tiếp được. Cần RAM 8 MB. Chưa chơi trọn chiến dịch.
 
+| Bản | Nội dung |
+|---|---|
+| 1.2 | 114 Unique Skill gắn với từng tướng |
+| 1.3 | Rune Gauge và Ultimate của sáu vị vua |
+| 1.4 | Ultimate của mọi Rune Knight |
+| 1.5 | Ultimate của 33 quái cấp cuối |
+| 1.6 | Hoạt ảnh kỹ năng và AI mới |
+| 1.7 | Cân bằng, trận AI tự đánh và tương thích thẻ cũ |
+
+### Chạy trên RetroArch và ArkOS
+
+Dùng core **SwanStation**. PCSX-ReARMed không có tùy chọn RAM 8 MB nên không dùng được mod. Trong Quick Menu → Core Options:
+
+| Mục | Tùy chọn | Giá trị |
+|---|---|---|
+| Advanced Settings | Enable 8MB RAM (Dev Console) | Enabled |
+| Port Settings | Memory Card 1 Type | Libretro |
+| Port Settings | Memory Card 2 Type | Shared Between All Games |
+
+1. Chép hai BIN và hai CUE vào thư mục psx. Tạo tệp .m3u ghi tên hai CUE, mỗi dòng một tên, rồi mở game bằng tệp này. Đổi đĩa bằng Quick Menu → Disc Control.
+2. Đổi tên Rise-Mastery.mcd thành `duckstation_shared_card_2.mcd` và đặt vào thư mục save của RetroArch. ArkOS thường lưu save ngay cạnh game. Sao lưu trước nếu đã có tệp cùng tên.
+3. Thoát hẳn game rồi mở lại sau khi đổi tùy chọn. Không dùng save state của bản cũ.
+
+Hướng dẫn này dựa trên mã nguồn SwanStation. Chưa xác nhận trọn vẹn trên máy cầm tay.
+
 ## Rise of Darkness 1.1 · Thử nghiệm
 
 [Class Mastery, Passive Manager và hướng dẫn lưu tiến trình](MASTERY11.md)
