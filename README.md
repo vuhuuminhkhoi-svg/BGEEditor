@@ -1,51 +1,96 @@
-# BGEEditor
-Based on the idea of the mod Rise of the Darkness for Brigandine GE, this repo is 100% vibe code with Codex
+# BGEEditor · Rise of Darkness 1.7
 
-## Rise of Darkness 1.7 · Thử nghiệm
+Editor WinForms và bản mod cho Brigandine Grand Edition Việt hóa (PS1). Based on the idea of the mod Rise of the Darkness for Brigandine GE, this repo is 100% vibe code with Codex.
 
-[Unique Skill, Rune Gauge, Ultimate, AI và giới hạn](ULTIMATE17.md) · [Danh sách kỹ năng](Arts.txt)
+**Bản thử nghiệm.** Cần giả lập có RAM 8 MB. Chưa chơi trọn chiến dịch.
 
-Mỗi Rune Knight có một Unique và một Ultimate riêng, 33 quái cấp cuối có Ultimate. Có hoạt ảnh và AI biết dùng cả hai. Thẻ Mastery 1.1 dùng tiếp được. Cần RAM 8 MB. Chưa chơi trọn chiến dịch.
+## Mod có gì
 
-| Bản | Nội dung |
+| Phần | Nội dung |
 |---|---|
-| 1.2 | 114 Unique Skill gắn với từng tướng |
+| Class | 34 class mới (ID 112–145): 16 cho tướng, 18 cho quái, mở bằng cách lên cấp. 112 class gốc giữ nguyên |
+| Hình ảnh | 8 tư thế 32×32 cho mỗi class mới, 8 kiểu hiệu ứng kỹ năng |
+| Skill class | 34 nội tại, 34 đòn sát thương, 12 phép hỗ trợ |
+| Unique Skill | 114 kỹ năng, mỗi Rune Knight một kỹ năng, không đổi khi chuyển class |
+| Rune Gauge và Ultimate | 114 Ultimate của tướng và 33 của quái cấp cuối, cần đầy 100% gauge |
+| Class Mastery | XP riêng cho từng class, 5 bậc, 16 nội tại kế thừa và 7 nội tại ẩn |
+| AI | Địch biết dùng skill mới, Unique và Ultimate, có cân nhắc mục tiêu và MP. Di chuyển theo logic gốc |
+| Công cụ | Skill Editor, Unique / Ultimate Editor và Passive Manager trên Windows |
+
+## Bắt đầu
+
+1. Cài .NET Desktop Runtime 9. Tự chuẩn bị hai BIN VH gốc đúng phiên bản trong Disc.cs. Kho mã không kèm đĩa trò chơi, BIOS hay thẻ nhớ.
+2. Build theo [mục bên dưới](#build), mở BGEEditor.exe → **Skill Editor** → xuất hai đĩa. Cần trống ít nhất 1,6 GB. Các nút xuất khác tạo bản cũ, không có đủ tính năng.
+3. Thư mục xuất có hai cặp BIN/CUE, hai tệp JSON và thẻ Rise-Mastery.mcd trống.
+4. Cài giả lập như bảng dưới rồi khởi động từ CUE đĩa 1. Không dùng save state của bản cũ.
+
+### Cài đặt giả lập
+
+| | DuckStation | RetroArch, core SwanStation |
+|---|---|---|
+| RAM | 8 MB (Forced) | Advanced Settings → Enable 8MB RAM (Dev Console) → Enabled |
+| Khe 1 | Thẻ chiến dịch | Port Settings → Memory Card 1 Type → Libretro |
+| Khe 2 | Shared, trỏ tới Rise-Mastery.mcd | Port Settings → Memory Card 2 Type → Shared Between All Games |
+| Tên thẻ Mastery | Rise-Mastery.mcd | Đổi thành `duckstation_shared_card_2.mcd`, đặt trong thư mục save |
+
+Hai đĩa phải dùng chung một thẻ Mastery. Sao lưu trước khi ghi đè thẻ có sẵn.
+
+Trên RetroArch, tạo tệp .m3u ghi tên hai CUE, mỗi dòng một tên, để đổi đĩa bằng Quick Menu → Disc Control. Các tùy chọn nằm trong Quick Menu → Core Options. ArkOS thường lưu save ngay cạnh game. PCSX-ReARMed không có tùy chọn RAM 8 MB. Phần RetroArch dựa trên mã nguồn SwanStation, chưa xác nhận trọn vẹn trên máy cầm tay.
+
+Với RAM 2 MB, game chạy chế độ dự phòng và không có hệ thống kỹ năng mới.
+
+## Trong trận
+
+- Mở lệnh tấn công, dùng ↑ ↓ để chọn đòn thường, skill class, Unique hoặc Ultimate. Nhấn → để vào MASTERY.
+- Skill class và Unique dùng MP. Ultimate dùng toàn bộ Rune Gauge. Gauge về 0 mỗi lần triển khai.
+- Sáu vị vua dùng Ultimate từ đầu, tướng khác cần cấp 10.
+- **Mỗi lần mở lại game, chọn Load A hoặc Load B trong MASTERY trước khi đánh.** Chọn Save trước khi tắt nếu trận kết thúc bằng rút lui hoặc sự kiện. Save chiến dịch và Mastery độc lập với nhau.
+
+Chi tiết: [Unique, gauge, Ultimate và AI](ULTIMATE17.md) · [Class Mastery và Passive Manager](MASTERY11.md) · [Chọn mục tiêu](TACTICS09.md) · [Danh sách class](RISE34.md) · [Skill class](Skills.txt) · [Unique và Ultimate](Arts.txt)
+
+## Thay đổi qua các bản
+
+| Bản | Thay đổi chính |
+|---|---|
+| 0.1 – 0.2 | Chỉnh chỉ số, nhánh tiến hóa và biến thể class trên ID có sẵn |
+| 0.3 | Tối đa 5 class mới, bắt đầu từ ID 112, không thay class gốc |
+| 0.4 | Đủ 34 class mới với hoạt ảnh tấn công |
+| 0.5 | Hoạt ảnh 32×32 tám tư thế, dùng RAM 8 MB |
+| 0.6 | 80 skill class và Skill Editor |
+| 0.7 | Menu chọn active skill trong trận |
+| 0.8 – 0.9 | AI dùng skill, chọn mục tiêu buff/debuff, xem trước vùng tác dụng |
+| 1.0 | Class Mastery, nội tại kế thừa, lưu tiến trình vào thẻ khe 2 |
+| 1.1 | Nội tại ẩn và Passive Manager. Sau đó sửa màn hình đen khi khởi động và menu Mastery của class gốc |
+| 1.2 | Unique Skill cho 114 Rune Knight |
 | 1.3 | Rune Gauge và Ultimate của sáu vị vua |
 | 1.4 | Ultimate của mọi Rune Knight |
 | 1.5 | Ultimate của 33 quái cấp cuối |
-| 1.6 | Hoạt ảnh kỹ năng và AI mới |
-| 1.7 | Cân bằng, trận AI tự đánh và tương thích thẻ cũ |
+| 1.6 | Hoạt ảnh Unique, Ultimate và AI chọn đòn tốt hơn |
+| 1.7 | Kiểm tra cân bằng, trận AI tự đánh, tương thích thẻ cũ |
 
-### Chạy trên RetroArch và ArkOS
+Thẻ Mastery của bản 1.0 và 1.1 cùng Rise-80.skills.json của bản 1.1 dùng tiếp được.
 
-Dùng core **SwanStation**. PCSX-ReARMed không có tùy chọn RAM 8 MB nên không dùng được mod. Trong Quick Menu → Core Options:
+Tài liệu cũ, chỉ để tham khảo: [0.2](EDITOR02.md) · [0.3](NEW-CLASSES.md) · [0.4](RISE34.md) · [0.5](BATTLE32.md) · [0.6](SKILLS06.md) · [0.7](MENU07.md) · [0.9](TACTICS09.md) · [1.1](MASTERY11.md)
 
-| Mục | Tùy chọn | Giá trị |
-|---|---|---|
-| Advanced Settings | Enable 8MB RAM (Dev Console) | Enabled |
-| Port Settings | Memory Card 1 Type | Libretro |
-| Port Settings | Memory Card 2 Type | Shared Between All Games |
+## Đã kiểm thử và giới hạn
 
-1. Chép hai BIN và hai CUE vào thư mục psx. Tạo tệp .m3u ghi tên hai CUE, mỗi dòng một tên, rồi mở game bằng tệp này. Đổi đĩa bằng Quick Menu → Disc Control.
-2. Đổi tên Rise-Mastery.mcd thành `duckstation_shared_card_2.mcd` và đặt vào thư mục save của RetroArch. ArkOS thường lưu save ngay cạnh game. Sao lưu trước nếu đã có tệp cùng tên.
-3. Thoát hẳn game rồi mở lại sau khi đổi tùy chọn. Không dùng save state của bản cũ.
+- **Đã thử trên cả hai đĩa:** mô phỏng R3000 toàn bộ kỹ năng. Trên DuckStation: khởi động CUE tới bước khởi tạo đồ họa, dùng từng Unique và Ultimate, lưu và nạp thẻ, 19 trận mẫu do AI tự đánh.
+- **Chưa thử:** chơi trọn chiến dịch, nạp save chiến dịch thật, máy PS1 thật.
+- Cân bằng dựa trên ngân sách điểm và trận mẫu, chưa có dữ liệu từ người chơi.
+- Điểm Mastery khi chiếm thành dựa vào vị trí tướng cuối bị hạ.
 
-Hướng dẫn này dựa trên mã nguồn SwanStation. Chưa xác nhận trọn vẹn trên máy cầm tay.
+## Build
 
-## Rise of Darkness 1.1 · Thử nghiệm
+Cần Windows và .NET SDK 9.0.300. Chỉ cần Zig 0.13.0 khi sửa mã MIPS và Node.js khi chạy kiểm thử.
 
-[Class Mastery, Passive Manager và hướng dẫn lưu tiến trình](MASTERY11.md)
+```powershell
+$env:BGE_DIR = 'D:\BGE VH'                    # thư mục chứa hai BIN gốc
+./build-skills.ps1 -z C:\zig\zig.exe          # chỉ khi sửa mã MIPS
+dotnet publish -c Release -o bin/Rise17
+dotnet bin/Rise17/BGEEditor.dll --ui-test
+dotnet bin/Rise17/BGEEditor.dll --skills obj  # xuất hai đĩa vào obj/BGE-Mod-...
+```
 
-Mở **Skill Editor** để xuất hai đĩa kèm thẻ Rise-Mastery.mcd. Dùng RAM 8 MB và gắn thẻ riêng ở khe 2. Sau mỗi lần khởi động lại, vào lệnh tấn công của Rune Knight, nhấn → và chọn Load A hoặc Load B. Dùng **Passive Manager** khi đã đóng giả lập để xem hoặc chỉnh XP và hai ô kế thừa. Có 16 nội tại kế thừa và 7 nội tại ẩn.
+Kiểm thử đĩa đã xuất: xem [ULTIMATE17.md](ULTIMATE17.md#build-và-kiểm-thử).
 
-Đã thử khởi động hai CUE và chạy trận mẫu trên DuckStation, gồm lưu thủ công, tự lưu và nạp lại qua hai lần khởi động. Chưa kiểm thử trọn trận chiến dịch. Điểm chiếm thành dùng vị trí tướng cuối bị hạ.
-
-## Rise of Darkness 0.9 · Thử nghiệm
-
-[Hướng dẫn, cách build và giới hạn](TACTICS09.md) · [Danh sách skill](Skills.txt)
-
-Editor WinForms cho Windows và .NET 9. Mở **Skill Editor • 80** để chỉnh 34 nội tại, 34 đòn sát thương và 12 phép hỗ trợ cho class 112–145. Chế độ này yêu cầu RAM giả lập 8 MB. Trong trận, mở lệnh tấn công để chọn active skill. Passive vẫn tự kích hoạt. AI có thể dùng 46 active skill. Người chơi chọn mục tiêu buff/debuff và xem trước vùng tác dụng. Đã thử hai đĩa và tình huống mẫu trên DuckStation. Chưa chơi trọn trận chiến dịch.
-
-Tự cung cấp hai BIN VH đúng phiên bản. Kho mã không kèm đĩa trò chơi. skills.mips chỉ chứa mã mở rộng do dự án biên dịch. Thiết kế class dựa trên sơ đồ Rise of Darkness do người dùng cung cấp.
-
-Các chế độ cũ có tài liệu riêng tại [0.7](MENU07.md), [0.6](SKILLS06.md), [0.5](BATTLE32.md), [0.4](RISE34.md), [0.3](NEW-CLASSES.md) và [0.2](EDITOR02.md).
+skills.mips chỉ chứa mã mở rộng do dự án biên dịch. Thiết kế class dựa trên sơ đồ Rise of Darkness do người dùng cung cấp.
