@@ -22,20 +22,19 @@ Editor WinForms và bản mod cho Brigandine Grand Edition Việt hóa (PS1). Ba
 1. Cài .NET Desktop Runtime 9. Tự chuẩn bị hai BIN VH gốc đúng phiên bản trong Disc.cs. Kho mã không kèm đĩa trò chơi, BIOS hay thẻ nhớ.
 2. Build theo [mục bên dưới](#build), mở BGEEditor.exe → **Skill Editor** → xuất hai đĩa. Cần trống ít nhất 1,6 GB. Các nút xuất khác tạo bản cũ, không có đủ tính năng.
 3. Thư mục xuất có hai cặp BIN/CUE, hai tệp JSON và thẻ Rise-Mastery.mcd trống.
-4. Cài giả lập như bảng dưới rồi khởi động từ CUE đĩa 1. Không dùng save state của bản cũ.
+4. Cài giả lập theo hướng dẫn dưới rồi khởi động từ CUE đĩa 1. Không dùng save state của bản cũ.
 
 ### Cài đặt giả lập
 
+**[Hướng dẫn từng bước cho PC (DuckStation) và ArkOS (SwanStation)](SETUP.md)**
+
 | | DuckStation | RetroArch, core SwanStation |
 |---|---|---|
-| RAM | 8 MB (Forced) | Advanced Settings → Enable 8MB RAM (Dev Console) → Enabled |
-| Khe 1 | Thẻ chiến dịch | Port Settings → Memory Card 1 Type → Libretro |
-| Khe 2 | Shared, trỏ tới Rise-Mastery.mcd | Port Settings → Memory Card 2 Type → Shared Between All Games |
-| Tên thẻ Mastery | Rise-Mastery.mcd | Đổi thành `duckstation_shared_card_2.mcd`, đặt trong thư mục save |
+| RAM 8 MB | Chép hai tệp trong [duckstation](duckstation) vào gamesettings | Core Options → Advanced Settings → Enable 8MB RAM (Dev Console) |
+| Khe 1, save chiến dịch | BGE-Campaign.mcd | Memory Card 1 Type → Libretro |
+| Khe 2, Mastery | Rise-Mastery.mcd | Memory Card 2 Type → Shared Between All Games |
 
-Hai đĩa phải dùng chung một thẻ Mastery. Sao lưu trước khi ghi đè thẻ có sẵn.
-
-Trên RetroArch, tạo tệp .m3u ghi tên hai CUE, mỗi dòng một tên, để đổi đĩa bằng Quick Menu → Disc Control. Các tùy chọn nằm trong Quick Menu → Core Options. ArkOS thường lưu save ngay cạnh game. PCSX-ReARMed không có tùy chọn RAM 8 MB. Phần RetroArch dựa trên mã nguồn SwanStation, chưa xác nhận trọn vẹn trên máy cầm tay.
+Hai đĩa phải dùng chung một thẻ Mastery. PCSX-ReARMed không có tùy chọn RAM 8 MB.
 
 Với RAM 2 MB, game chạy chế độ dự phòng và không có hệ thống kỹ năng mới.
 
