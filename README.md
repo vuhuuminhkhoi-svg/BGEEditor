@@ -1,4 +1,4 @@
-# BGEEditor · Rise of Darkness 1.7
+# BGEEditor · Rise of Darkness 1.7.1
 
 Editor WinForms và bản mod cho Brigandine Grand Edition Việt hóa (PS1). Based on the idea of the mod Rise of the Darkness for Brigandine GE, this repo is 100% vibe code with Codex.
 
@@ -68,6 +68,7 @@ Chi tiết: [Unique, gauge, Ultimate và AI](ULTIMATE17.md) · [Class Mastery v�
 | 1.5 | Ultimate của 33 quái cấp cuối |
 | 1.6 | Hoạt ảnh Unique, Ultimate và AI chọn đòn tốt hơn |
 | 1.7 | Kiểm tra cân bằng, trận AI tự đánh, tương thích thẻ cũ |
+| 1.7.1 | Sửa lỗi tướng class mới bị biến thành quái, phóng to hình class mới, thêm save thử class |
 
 Thẻ Mastery của bản 1.0 và 1.1 cùng Rise-80.skills.json của bản 1.1 dùng tiếp được.
 

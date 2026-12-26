@@ -1,4 +1,4 @@
-# Cài đặt Rise of Darkness 1.7
+# Cài đặt Rise of Darkness 1.7.1
 
 Dùng hai đĩa xuất từ **Skill Editor**. Bạn tự chuẩn bị BIOS PS1. Mod cần RAM giả lập 8 MB và hai thẻ nhớ:
 
